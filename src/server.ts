@@ -47,6 +47,17 @@ ${urls
   res.type('application/xml').send(xml);
 });
 
+app.get('/robots.txt', (req, res) => {
+  const baseUrl = (process.env['APP_URL'] || `${req.protocol}://${req.get('host')}`).replace(/\/$/, '');
+  const txt = `User-agent: *
+Allow: /
+Disallow: /admin
+
+Sitemap: ${baseUrl}/sitemap.xml
+`;
+  res.type('text/plain').send(txt);
+});
+
 /**
  * Serve static files from /browser
  */

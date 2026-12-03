@@ -10,17 +10,17 @@ import { SLOVAK_REGIONS, SlovakRegion } from '../core/legal-data';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [ReactiveFormsModule, MatIconModule],
   template: `
-    <div class="mx-auto max-w-[1200px] px-6 py-10 lg:py-12">
+    <div class="screen-dvh mx-auto max-w-[1200px] px-4 py-6 sm:px-6 sm:py-10 lg:py-12">
       <!-- Page Header -->
       <div class="border-b border-[#E5E0D5] pb-6">
-        <div class="flex flex-wrap items-center gap-2 text-xs text-slate-600">
+        <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-600">
           <span class="font-semibold text-[#B45309]">Asistovaná koordinácia prípadu (49 – 99 €)</span>
           <span aria-hidden="true">·</span>
           <span>Príprava podkladov, sledovanie lehôt a rezervácia vyšetrení</span>
           <span aria-hidden="true">·</span>
           <span>Jasne oddelené od právneho zastupovania</span>
         </div>
-        <h1 class="mt-2 font-serif-editorial text-3xl font-semibold text-[#0F1D36] lg:text-4xl">
+        <h1 class="mt-2 font-serif-editorial text-2xl sm:text-3xl font-semibold text-[#0F1D36] lg:text-4xl">
           Kompletný servis pre vodičov po zadržaní vodičského preukazu
         </h1>
         <p class="mt-2 max-w-3xl text-sm leading-relaxed text-slate-600">
@@ -29,7 +29,7 @@ import { SLOVAK_REGIONS, SlovakRegion } from '../core/legal-data';
       </div>
 
       <!-- Main Split Layout: Left 7 Cols Package Comparison + Right 5 Cols Order Form -->
-      <div class="mt-8 grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
+      <div class="mt-6 sm:mt-8 grid grid-cols-1 items-start gap-6 sm:gap-8 lg:grid-cols-12">
         <!-- Left 7 Cols: Packages -->
         <div class="space-y-6 lg:col-span-7">
           <!-- Package 1: 49 EUR -->
@@ -144,7 +144,7 @@ import { SLOVAK_REGIONS, SlovakRegion } from '../core/legal-data';
 
         <!-- Right 5 Cols: Order & Case Sync Form -->
         <div class="lg:col-span-5">
-          <div class="rounded-xl border border-[#E5E0D5] bg-white p-6 shadow-sm">
+          <div class="rounded-xl border border-[#E5E0D5] bg-white p-4 sm:p-6 shadow-sm">
             <div class="border-b border-[#E5E0D5] pb-4">
               <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">
                 Objednávka asistencie

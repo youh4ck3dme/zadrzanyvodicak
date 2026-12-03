@@ -9,17 +9,17 @@ import { SeoMeta } from '../core/seo-meta';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [RouterLink, MatIconModule],
   template: `
-    <div class="mx-auto max-w-[1200px] px-6 py-10 lg:py-12">
+    <div class="screen-dvh mx-auto max-w-[1200px] px-4 py-6 sm:px-6 sm:py-10 lg:py-12">
       <!-- Header -->
       <div class="border-b border-[#E5E0D5] pb-6">
-        <div class="flex flex-wrap items-center gap-2 text-xs text-slate-600">
+        <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-600">
           <span class="font-semibold text-[#B45309]">Právno-informačná poradňa</span>
           <span aria-hidden="true">·</span>
           <span>{{ allGuides.length }} hĺbkových sprievodcov podľa legislatívy SR (2026)</span>
           <span aria-hidden="true">·</span>
           <span>Bezplatný prístup</span>
         </div>
-        <h1 class="mt-2 font-serif-editorial text-3xl font-semibold text-[#0F1D36] lg:text-4xl">
+        <h1 class="mt-2 font-serif-editorial text-2xl sm:text-3xl font-semibold text-[#0F1D36] lg:text-4xl">
           SEO poradňa a sprievodcovia po zadržaní vodičského preukazu
         </h1>
         <p class="mt-2 max-w-3xl text-sm leading-relaxed text-slate-600">

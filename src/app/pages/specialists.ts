@@ -16,17 +16,17 @@ import {
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [ReactiveFormsModule, MatIconModule],
   template: `
-    <div class="mx-auto max-w-[1200px] px-6 py-10 lg:py-12">
+    <div class="screen-dvh mx-auto max-w-[1200px] px-4 py-6 sm:px-6 sm:py-10 lg:py-12">
       <!-- Page Header -->
       <div class="border-b border-[#E5E0D5] pb-6">
-        <div class="flex flex-wrap items-center gap-2 text-xs text-slate-600">
+        <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-600">
           <span class="font-semibold text-[#B45309]">Katalóg partnerov & Advokátsky matching</span>
           <span aria-hidden="true">·</span>
           <span>Dopravní advokáti, psychológovia, posudkoví lekári a autoškoly</span>
           <span aria-hidden="true">·</span>
           <span>Overené registrácie SAK / SKP / SLK</span>
         </div>
-        <h1 class="mt-2 font-serif-editorial text-3xl font-semibold text-[#0F1D36] lg:text-4xl">
+        <h1 class="mt-2 font-serif-editorial text-2xl sm:text-3xl font-semibold text-[#0F1D36] lg:text-4xl">
           Vyhľadávač odborníkov a advokátsky matching podľa vášho kraja
         </h1>
         <p class="mt-2 max-w-3xl text-sm leading-relaxed text-slate-600">
@@ -96,12 +96,12 @@ import {
         </div>
 
         <!-- Region, Search & Low-Income Toggle -->
-        <div class="flex flex-wrap items-center gap-3">
+        <div class="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3 w-full lg:w-auto">
           <select
             aria-label="Filter podľa kraja"
             [value]="selectedRegion()"
             (change)="onRegionChange($event)"
-            class="rounded-lg border border-[#E5E0D5] bg-[#FBF9F5] px-3 py-1.5 text-xs font-medium text-[#0F1D36] focus:border-[#0F1D36] focus:outline-none"
+            class="w-full sm:w-auto rounded-lg border border-[#E5E0D5] bg-[#FBF9F5] px-3 py-2 sm:py-1.5 text-xs font-medium text-[#0F1D36] focus:border-[#0F1D36] focus:outline-none"
           >
             <option value="all">Celé Slovensko (všetky kraje)</option>
             @for (reg of regions; track reg) {
@@ -115,7 +115,7 @@ import {
             [value]="searchQuery()"
             (input)="onSearchInput($event)"
             placeholder="Mesto alebo meno..."
-            class="w-40 rounded-lg border border-[#E5E0D5] bg-[#FBF9F5] px-3 py-1.5 text-xs text-[#0F1D36] focus:border-[#0F1D36] focus:outline-none"
+            class="w-full sm:w-44 rounded-lg border border-[#E5E0D5] bg-[#FBF9F5] px-3 py-2 sm:py-1.5 text-xs text-[#0F1D36] focus:border-[#0F1D36] focus:outline-none"
           />
 
           <label class="flex cursor-pointer items-center gap-1.5 text-xs font-medium text-slate-700">
@@ -216,7 +216,7 @@ import {
 
         <!-- Right 4 Cols: Advokátsky Matching & Qualified Lead Form -->
         <div class="lg:col-span-4">
-          <div class="sticky top-24 rounded-xl border border-[#E5E0D5] bg-white p-6 shadow-sm">
+          <div class="lg:sticky lg:top-24 rounded-xl border border-[#E5E0D5] bg-white p-4 sm:p-6 shadow-sm">
             <div class="border-b border-[#E5E0D5] pb-4">
               <div class="text-xs font-semibold uppercase tracking-wider text-[#B45309]">
                 Advokátsky & odborný matching

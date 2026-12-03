@@ -42,16 +42,16 @@ const ORDER_STATUS_OPTIONS: ServiceOrderStatus[] = [
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [RouterLink, MatIconModule],
   template: `
-    <div class="mx-auto max-w-[1200px] px-6 py-10 lg:py-12 space-y-8">
+    <div class="screen-dvh mx-auto max-w-[1200px] px-4 py-6 sm:px-6 sm:py-10 lg:py-12 space-y-8">
       <!-- Header -->
       <div class="flex flex-col justify-between gap-4 border-b border-[#E5E0D5] pb-6 lg:flex-row lg:items-end">
         <div>
-          <div class="flex flex-wrap items-center gap-2 text-xs text-slate-600">
+          <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-600">
             <span class="font-semibold text-[#B45309]">Interná administrácia portálu</span>
             <span aria-hidden="true">·</span>
             <span>Firebase Firestore (živá synchronizácia)</span>
           </div>
-          <h1 class="mt-2 font-serif-editorial text-3xl font-semibold text-[#0F1D36] lg:text-4xl">
+          <h1 class="mt-2 font-serif-editorial text-2xl sm:text-3xl font-semibold text-[#0F1D36] lg:text-4xl">
             Správa dopytov na odborníkov a objednávok Kompletného servisu
           </h1>
           <p class="mt-2 max-w-2xl text-sm text-slate-600">
@@ -246,12 +246,12 @@ const ORDER_STATUS_OPTIONS: ServiceOrderStatus[] = [
             </button>
           </div>
 
-          <div class="flex flex-wrap items-center gap-3">
+          <div class="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3 w-full lg:w-auto">
             <select
               aria-label="Filter podľa kraja"
               [value]="selectedRegion()"
               (change)="onRegionChange($event)"
-              class="rounded-lg border border-[#E5E0D5] bg-[#FBF9F5] px-3 py-1.5 text-xs font-medium text-[#0F1D36] focus:border-[#0F1D36] focus:outline-none"
+              class="w-full sm:w-auto rounded-lg border border-[#E5E0D5] bg-[#FBF9F5] px-3 py-2 sm:py-1.5 text-xs font-medium text-[#0F1D36] focus:border-[#0F1D36] focus:outline-none"
             >
               <option value="all">Všetky kraje SR</option>
               @for (reg of regions; track reg) {
@@ -263,7 +263,7 @@ const ORDER_STATUS_OPTIONS: ServiceOrderStatus[] = [
               aria-label="Filter podľa stavu"
               [value]="selectedStatus()"
               (change)="onStatusFilterChange($event)"
-              class="rounded-lg border border-[#E5E0D5] bg-[#FBF9F5] px-3 py-1.5 text-xs font-medium text-[#0F1D36] focus:border-[#0F1D36] focus:outline-none"
+              class="w-full sm:w-auto rounded-lg border border-[#E5E0D5] bg-[#FBF9F5] px-3 py-2 sm:py-1.5 text-xs font-medium text-[#0F1D36] focus:border-[#0F1D36] focus:outline-none"
             >
               <option value="all">Všetky stavy</option>
               @if (activeTab() === 'inquiries') {
@@ -283,7 +283,7 @@ const ORDER_STATUS_OPTIONS: ServiceOrderStatus[] = [
               [value]="searchQuery()"
               (input)="onSearchInput($event)"
               placeholder="Klient, e-mail, partner..."
-              class="w-48 rounded-lg border border-[#E5E0D5] bg-[#FBF9F5] px-3 py-1.5 text-xs text-[#0F1D36] focus:border-[#0F1D36] focus:outline-none"
+              class="w-full sm:w-48 rounded-lg border border-[#E5E0D5] bg-[#FBF9F5] px-3 py-2 sm:py-1.5 text-xs text-[#0F1D36] focus:border-[#0F1D36] focus:outline-none"
             />
           </div>
         </div>

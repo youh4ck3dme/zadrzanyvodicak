@@ -8,7 +8,7 @@ import {
 } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { Router } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
 import { CaseState } from '../core/case-state';
 import {
@@ -21,19 +21,19 @@ import {
 @Component({
   selector: 'app-documents',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ReactiveFormsModule, RouterLink, MatIconModule],
+  imports: [ReactiveFormsModule, MatIconModule],
   template: `
-    <div class="mx-auto max-w-[1200px] px-6 py-10 lg:py-12">
+    <div class="screen-dvh mx-auto max-w-[1200px] px-4 py-6 sm:px-6 sm:py-10 lg:py-12">
       <!-- Page Header (Hidden in print) -->
       <div class="no-print border-b border-[#E5E0D5] pb-6">
-        <div class="flex flex-wrap items-center gap-2 text-xs text-slate-600">
+        <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-600">
           <span class="font-semibold text-[#B45309]">Generátor podaní (9 – 19 €)</span>
           <span aria-hidden="true">·</span>
           <span>Okamžitý živý náhľad a export do PDF</span>
           <span aria-hidden="true">·</span>
           <span>Oddelenie všeobecných vzorov od právnej kontroly</span>
         </div>
-        <h1 class="mt-2 font-serif-editorial text-3xl font-semibold text-[#0F1D36] lg:text-4xl">
+        <h1 class="mt-2 font-serif-editorial text-2xl sm:text-3xl font-semibold text-[#0F1D36] lg:text-4xl">
           Generátor žiadostí a odvolaní pre dopravný inšpektorát a súd
         </h1>
         <p class="mt-2 max-w-3xl text-sm leading-relaxed text-slate-600">
@@ -102,12 +102,12 @@ import {
       }
 
       <!-- Main Split Workspace: Left Form (no-print) + Right Live Paper Sheet (print-only-sheet) -->
-      <div class="mt-8 grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
+      <div class="mt-6 sm:mt-8 grid grid-cols-1 items-start gap-6 sm:gap-8 lg:grid-cols-12">
         <!-- Left 5 Cols: Form -->
         <form
           [formGroup]="docForm"
           (ngSubmit)="saveDocumentToCase()"
-          class="no-print rounded-xl border border-[#E5E0D5] bg-white p-6 shadow-sm lg:col-span-5"
+          class="no-print rounded-xl border border-[#E5E0D5] bg-white p-4 sm:p-6 shadow-sm lg:col-span-5"
         >
           <div class="flex items-center justify-between border-b border-[#E5E0D5] pb-4">
             <div>
@@ -325,13 +325,13 @@ import {
                 </span>
               </button>
 
-              <div class="grid grid-cols-2 gap-2.5">
+              <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                 <button
                   type="button"
                   (click)="printToPdf()"
                   class="flex items-center justify-center gap-1.5 rounded-lg border border-[#0F1D36] bg-white px-4 py-2.5 text-xs font-semibold text-[#0F1D36] transition-colors hover:bg-stone-100"
                 >
-                  <mat-icon class="text-[18px]">picture_as_pdf</mat-icon>
+                  <mat-icon class="text-[18px] shrink-0">picture_as_pdf</mat-icon>
                   <span>Tlačiť / Export PDF</span>
                 </button>
 
@@ -340,7 +340,7 @@ import {
                   (click)="copyDocumentText()"
                   class="flex items-center justify-center gap-1.5 rounded-lg border border-[#E5E0D5] bg-white px-4 py-2.5 text-xs font-semibold text-slate-700 transition-colors hover:bg-stone-100"
                 >
-                  <mat-icon class="text-[18px]">content_copy</mat-icon>
+                  <mat-icon class="text-[18px] shrink-0">content_copy</mat-icon>
                   <span>{{ copied() ? 'Skopírované' : 'Kopírovať text' }}</span>
                 </button>
               </div>
@@ -349,8 +349,8 @@ import {
         </form>
 
         <!-- Right 7 Cols: Official A4 Paper Sheet Preview -->
-        <div class="lg:col-span-7">
-          <div class="print-only-sheet rounded-xl border border-[#E5E0D5] bg-white p-8 shadow-sm lg:p-12">
+        <div class="lg:col-span-7 min-w-0">
+          <div class="print-only-sheet rounded-xl border border-[#E5E0D5] bg-white p-5 shadow-sm sm:p-8 lg:p-12 break-words">
             <!-- Top Metadata Bar (No-print) -->
             <div class="no-print mb-6 flex flex-wrap items-center justify-between gap-2 border-b border-[#E5E0D5] pb-4 text-xs text-slate-500">
               <span>Živý náhľad úradného podania (formát A4)</span>
@@ -419,7 +419,7 @@ import {
                 <div class="text-xs text-slate-700">
                   {{ formSignal().placeAndDate }}
                 </div>
-                <div class="w-56 border-t border-slate-400 pt-2 text-center text-xs text-slate-600">
+                <div class="w-full sm:w-56 border-t border-slate-400 pt-2 text-center text-xs text-slate-600">
                   vlastnoručný podpis žiadateľa
                   <div class="font-semibold text-slate-800">{{ formSignal().fullName }}</div>
                 </div>

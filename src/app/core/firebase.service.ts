@@ -183,6 +183,8 @@ export class FirebaseService {
         this.authError.set('Prihlasovacie okno Google bolo zatvorené pred dokončením.');
       } else if (msg.includes('popup-blocked')) {
         this.authError.set('Prehliadač zablokoval vyskakovacie okno Google prihlásenia. Povoľte prosím okná pre túto stránku.');
+      } else if (msg.includes('unauthorized-domain')) {
+        this.authError.set('Táto doména ešte nie je pridaná v zozname povolených domén (Authorized domains) vo Firebase Console.');
       } else {
         this.authError.set('Prihlásenie cez Google sa nepodarilo. Skúste to prosím znova.');
       }

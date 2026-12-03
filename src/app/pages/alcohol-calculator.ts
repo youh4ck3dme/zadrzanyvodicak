@@ -35,19 +35,19 @@ const DRINK_PRESETS: DrinkPreset[] = [
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [RouterLink, MatIconModule],
   template: `
-    <div class="mx-auto max-w-[1200px] px-6 py-10 lg:py-12">
+    <div class="screen-dvh mx-auto max-w-[1200px] px-4 py-6 sm:px-6 sm:py-10 lg:py-12">
       <!-- Page Header + Calculator Switcher -->
       <div class="border-b border-[#E5E0D5] pb-6">
         <div class="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
           <div>
-            <div class="flex flex-wrap items-center gap-2 text-xs text-slate-600">
+            <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-600">
               <span class="font-semibold text-[#B45309]">Bezplatný preventívny nástroj</span>
               <span aria-hidden="true">·</span>
               <span>Konzervatívny Widmarkov model</span>
               <span aria-hidden="true">·</span>
               <span>Nulová tolerancia v SR (0,00 ‰)</span>
             </div>
-            <h1 class="mt-2 font-serif-editorial text-3xl font-semibold text-[#0F1D36] lg:text-4xl">
+            <h1 class="mt-2 font-serif-editorial text-2xl sm:text-3xl font-semibold text-[#0F1D36] lg:text-4xl">
               Kalkulačka odbúravania alkoholu (zostatkový alkohol)
             </h1>
             <p class="mt-2 max-w-3xl text-sm leading-relaxed text-slate-600">
@@ -56,7 +56,7 @@ const DRINK_PRESETS: DrinkPreset[] = [
           </div>
 
           <!-- Functional Segmented Switcher between the 2 Calculators -->
-          <div class="inline-flex items-center gap-1 rounded-lg border border-[#E5E0D5] bg-white p-1 self-start shrink-0">
+          <div class="inline-flex max-w-full overflow-x-auto items-center gap-1 rounded-lg border border-[#E5E0D5] bg-white p-1 self-start shrink-0">
             <a
               routerLink="/kalkulacka"
               class="rounded-md px-3 py-1.5 text-xs font-medium text-slate-600 transition-colors hover:text-[#0F1D36] whitespace-nowrap shrink-0"
@@ -83,9 +83,9 @@ const DRINK_PRESETS: DrinkPreset[] = [
       </div>
 
       <!-- Main Split Workspace -->
-      <div class="mt-8 grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
+      <div class="mt-6 sm:mt-8 grid grid-cols-1 items-start gap-6 sm:gap-8 lg:grid-cols-12">
         <!-- Left 5 Cols: Profile & Drinks Builder -->
-        <div class="rounded-xl border border-[#E5E0D5] bg-white p-6 shadow-sm lg:col-span-5 space-y-6">
+        <div class="rounded-xl border border-[#E5E0D5] bg-white p-4 sm:p-6 shadow-sm lg:col-span-5 space-y-6">
           <div class="flex items-center justify-between border-b border-[#E5E0D5] pb-4">
             <h2 class="font-serif-editorial text-xl font-semibold text-[#0F1D36]">
               Parametre konzumácie
@@ -339,7 +339,7 @@ const DRINK_PRESETS: DrinkPreset[] = [
               <div class="mt-4 overflow-x-auto">
                 <svg
                   viewBox="0 0 640 230"
-                  class="w-full min-w-[460px] h-auto"
+                  class="w-full min-w-[290px] h-auto"
                   role="img"
                   aria-label="Graf odbúravania alkoholu v čase"
                 >
@@ -466,29 +466,29 @@ const DRINK_PRESETS: DrinkPreset[] = [
             <p class="mt-1.5 text-xs leading-relaxed text-stone-300">
               Vypočítanú hodnotu ({{ peakPermille().toFixed(2) }} ‰) môžete jedným kliknutím preniesť do Kalkulačky vrátenia vodičského preukazu na overenie sankcií, alebo si pozrieť porovnanie certifikovaných elektrochemických alkohol testerov.
             </p>
-            <div class="mt-5 flex flex-wrap items-center gap-3">
+            <div class="mt-5 flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3">
               <button
                 type="button"
                 (click)="transferToRetentionCalculator()"
-                class="inline-flex items-center gap-2 rounded-lg bg-[#B45309] px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-[#92400E] whitespace-nowrap shrink-0"
+                class="inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-lg bg-[#B45309] px-4 py-2.5 text-center text-xs font-semibold text-white transition-colors hover:bg-[#92400E]"
               >
-                <mat-icon class="text-[18px]">calculate</mat-icon>
+                <mat-icon class="text-[18px] shrink-0">calculate</mat-icon>
                 <span>Preniesť {{ peakPermille().toFixed(2) }} ‰ do Kalkulačky VP</span>
               </button>
 
               <a
                 routerLink="/riesenia"
-                class="inline-flex items-center gap-2 rounded-lg border border-white/25 bg-white/10 px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-white/20 whitespace-nowrap shrink-0"
+                class="inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-lg border border-white/25 bg-white/10 px-4 py-2.5 text-center text-xs font-semibold text-white transition-colors hover:bg-white/20"
               >
-                <mat-icon class="text-[18px]">verified</mat-icon>
+                <mat-icon class="text-[18px] shrink-0">verified</mat-icon>
                 <span>Porovnať certifikované alkohol testery</span>
               </a>
 
               <a
                 routerLink="/poradna/zostatkovy-alkohol-rano-po-oslave"
-                class="inline-flex items-center gap-2 rounded-lg border border-white/25 px-4 py-2.5 text-xs font-semibold text-stone-200 transition-colors hover:bg-white/10 whitespace-nowrap shrink-0"
+                class="inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-lg border border-white/25 px-4 py-2.5 text-center text-xs font-semibold text-stone-200 transition-colors hover:bg-white/10"
               >
-                <mat-icon class="text-[18px]">menu_book</mat-icon>
+                <mat-icon class="text-[18px] shrink-0">menu_book</mat-icon>
                 <span>Prečo káva nezrýchľuje odbúravanie</span>
               </a>
             </div>

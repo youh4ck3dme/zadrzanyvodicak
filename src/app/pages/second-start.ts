@@ -13,17 +13,17 @@ import {
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [RouterLink, MatIconModule],
   template: `
-    <div class="mx-auto max-w-[1200px] px-6 py-10 lg:py-12 space-y-12">
+    <div class="screen-dvh mx-auto max-w-[1200px] px-4 py-6 sm:px-6 sm:py-10 lg:py-12 space-y-10 sm:space-y-12">
       <!-- Page Header -->
       <div class="border-b border-[#E5E0D5] pb-6">
-        <div class="flex flex-wrap items-center gap-2 text-xs text-slate-600">
+        <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-600">
           <span class="font-semibold text-[#166534]">Verejnoprospešný projekt</span>
           <span aria-hidden="true">·</span>
           <span>100 % bezplatný prístup bez registrácie</span>
           <span aria-hidden="true">·</span>
           <span>Prevencia a podpora nízkopríjmových vodičov</span>
         </div>
-        <h1 class="mt-2 font-serif-editorial text-3xl font-semibold text-[#0F1D36] lg:text-4xl">
+        <h1 class="mt-2 font-serif-editorial text-2xl sm:text-3xl font-semibold text-[#0F1D36] lg:text-4xl">
           Druhý štart za volantom — bezplatná prvá pomoc, prevencia a návrat
         </h1>
         <p class="mt-2 max-w-3xl text-sm leading-relaxed text-slate-600">

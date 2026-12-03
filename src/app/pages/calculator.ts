@@ -17,19 +17,19 @@ import {
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [ReactiveFormsModule, RouterLink, MatIconModule],
   template: `
-    <div class="mx-auto max-w-[1200px] px-6 py-10 lg:py-12">
+    <div class="screen-dvh mx-auto max-w-[1200px] px-4 py-6 sm:px-6 sm:py-10 lg:py-12">
       <!-- Page Header -->
       <div class="border-b border-[#E5E0D5] pb-6">
         <div class="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
           <div>
-            <div class="flex flex-wrap items-center gap-2 text-xs text-slate-600">
+            <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-600">
               <span class="font-semibold text-[#B45309]">Bezplatný diagnostický nástroj</span>
               <span aria-hidden="true">·</span>
               <span>§ 70 a § 71 zákona č. 8/2009 Z. z.</span>
               <span aria-hidden="true">·</span>
               <span>§ 289 Trestného zákona</span>
             </div>
-            <h1 class="mt-2 font-serif-editorial text-3xl font-semibold text-[#0F1D36] lg:text-4xl">
+            <h1 class="mt-2 font-serif-editorial text-2xl sm:text-3xl font-semibold text-[#0F1D36] lg:text-4xl">
               Kalkulačka vrátenia vodičského preukazu, lehôt a nákladov
             </h1>
             <p class="mt-2 max-w-3xl text-sm leading-relaxed text-slate-600">
@@ -37,7 +37,7 @@ import {
             </p>
           </div>
 
-          <div class="inline-flex items-center gap-1 rounded-lg border border-[#E5E0D5] bg-white p-1 self-start shrink-0">
+          <div class="inline-flex max-w-full overflow-x-auto items-center gap-1 rounded-lg border border-[#E5E0D5] bg-white p-1 self-start shrink-0">
             <span
               class="rounded-md bg-[#0F1D36] px-3 py-1.5 text-xs font-semibold text-white whitespace-nowrap shrink-0"
             >
@@ -54,12 +54,12 @@ import {
       </div>
 
       <!-- Main Split Grid -->
-      <div class="mt-8 grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
+      <div class="mt-6 sm:mt-8 grid grid-cols-1 items-start gap-6 sm:gap-8 lg:grid-cols-12">
         <!-- Left 5 Cols: Reactive Form Inputs -->
         <form
           [formGroup]="calcForm"
           (ngSubmit)="saveAndSyncToCase()"
-          class="rounded-xl border border-[#E5E0D5] bg-white p-6 shadow-sm lg:col-span-5"
+          class="rounded-xl border border-[#E5E0D5] bg-white p-4 sm:p-6 shadow-sm lg:col-span-5"
         >
           <div class="flex items-center justify-between border-b border-[#E5E0D5] pb-4">
             <h2 class="font-serif-editorial text-xl font-semibold text-[#0F1D36]">
@@ -99,7 +99,7 @@ import {
             <!-- Alkohol hodnoty (len ak je dôvod alcohol) -->
             @if (currentInput().reason === 'alcohol') {
               <div class="rounded-lg border border-[#E5E0D5] bg-[#FBF9F5] p-4">
-                <div class="flex items-center justify-between">
+                <div class="flex flex-wrap items-center justify-between gap-2">
                   <label for="alcohol-input" class="text-xs font-semibold uppercase tracking-wider text-[#0F1D36]">
                     Nameraná hodnota alkoholu
                   </label>
@@ -129,7 +129,7 @@ import {
                   </div>
                 </div>
 
-                <div class="mt-3 flex items-center gap-3">
+                <div class="mt-3 flex flex-wrap items-center gap-3">
                   <input
                     id="alcohol-input"
                     type="number"
@@ -138,7 +138,7 @@ import {
                     max="5"
                     formControlName="alcoholValue"
                     (input)="onFormChange()"
-                    class="w-32 rounded-lg border border-[#E5E0D5] bg-white px-3 py-2 font-mono-tabular text-base font-semibold text-[#0F1D36] focus:border-[#0F1D36] focus:outline-none"
+                    class="w-28 sm:w-32 rounded-lg border border-[#E5E0D5] bg-white px-3 py-2 font-mono-tabular text-base font-semibold text-[#0F1D36] focus:border-[#0F1D36] focus:outline-none"
                   />
                   <span class="text-xs text-slate-600">
                     @if (currentInput().alcoholUnit === 'permille') {
@@ -486,29 +486,29 @@ import {
             <p class="mt-1.5 text-xs leading-relaxed text-stone-300">
               Všetky zadané údaje z kalkulačky automaticky prenesieme do generátora dokumentov alebo do Advokátskeho matchingu vo vašom kraji ({{ currentInput().region }}).
             </p>
-            <div class="mt-5 flex flex-wrap items-center gap-3">
+            <div class="mt-5 flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3">
               <button
                 type="button"
                 (click)="goToRecommendedDocument(liveResult().recommendedDocumentId)"
-                class="inline-flex items-center gap-2 rounded-lg bg-[#B45309] px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-[#92400E] whitespace-nowrap shrink-0"
+                class="inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-lg bg-[#B45309] px-4 py-2.5 text-center text-xs font-semibold text-white transition-colors hover:bg-[#92400E]"
               >
-                <mat-icon class="text-[18px]">description</mat-icon>
+                <mat-icon class="text-[18px] shrink-0">description</mat-icon>
                 <span>Otvoriť odporúčaný dokument (9 – 19 €)</span>
               </button>
 
               <a
                 routerLink="/odbornici"
-                class="inline-flex items-center gap-2 rounded-lg border border-white/25 bg-white/10 px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-white/20 whitespace-nowrap shrink-0"
+                class="inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-lg border border-white/25 bg-white/10 px-4 py-2.5 text-center text-xs font-semibold text-white transition-colors hover:bg-white/20"
               >
-                <mat-icon class="text-[18px]">gavel</mat-icon>
+                <mat-icon class="text-[18px] shrink-0">gavel</mat-icon>
                 <span>Advokátsky matching ({{ currentInput().region }})</span>
               </a>
 
               <a
                 routerLink="/sluzby"
-                class="inline-flex items-center gap-2 rounded-lg border border-white/25 px-4 py-2.5 text-xs font-semibold text-stone-200 transition-colors hover:bg-white/10 whitespace-nowrap shrink-0"
+                class="inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-lg border border-white/25 px-4 py-2.5 text-center text-xs font-semibold text-stone-200 transition-colors hover:bg-white/10"
               >
-                <mat-icon class="text-[18px]">support_agent</mat-icon>
+                <mat-icon class="text-[18px] shrink-0">support_agent</mat-icon>
                 <span>Kompletný servis (49 – 99 €)</span>
               </a>
             </div>

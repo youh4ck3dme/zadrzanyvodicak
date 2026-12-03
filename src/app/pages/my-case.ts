@@ -17,11 +17,11 @@ import { SavedDocument } from '../core/legal-data';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [ReactiveFormsModule, RouterLink, MatIconModule],
   template: `
-    <div class="mx-auto max-w-[1200px] px-6 py-10 lg:py-12 space-y-10">
+    <div class="screen-dvh mx-auto max-w-[1200px] px-4 py-6 sm:px-6 sm:py-10 lg:py-12 space-y-8 sm:space-y-10">
       <!-- Page Header & Privacy Controls -->
       <div class="flex flex-col justify-between gap-4 border-b border-[#E5E0D5] pb-6 lg:flex-row lg:items-end">
         <div>
-          <div class="flex flex-wrap items-center gap-2 text-xs text-slate-600">
+          <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-600">
             <span class="font-semibold text-[#166534]">Súkromná používateľská aplikácia</span>
             <span aria-hidden="true">·</span>
             @if (caseState.isCloudSynced()) {
@@ -32,7 +32,7 @@ import { SavedDocument } from '../core/legal-data';
             <span aria-hidden="true">·</span>
             <span>Oddelené od analytických dát</span>
           </div>
-          <h1 class="mt-2 font-serif-editorial text-3xl font-semibold text-[#0F1D36] lg:text-4xl">
+          <h1 class="mt-2 font-serif-editorial text-2xl sm:text-3xl font-semibold text-[#0F1D36] lg:text-4xl">
             Môj prípad — časová os, dokumenty, pripomienky a dopyty
           </h1>
           <p class="mt-2 max-w-2xl text-sm text-slate-600">

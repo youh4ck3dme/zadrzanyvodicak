@@ -9,12 +9,12 @@ import { RetentionReason } from '../core/legal-data';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [RouterLink, MatIconModule],
   template: `
-    <div class="space-y-16 pb-16">
-      <!-- Hero Section -->
-      <section class="border-b border-[#E5E0D5] bg-[#FBF9F5] pt-10 pb-14 lg:pt-14 lg:pb-20">
-        <div class="mx-auto max-w-[1200px] px-6">
+    <div class="space-y-12 sm:space-y-16 pb-12 sm:pb-16">
+      <!-- Hero Section (100dvh viewport-fitted on desktop, tablet & mobile) -->
+      <section class="screen-dvh flex flex-col justify-center border-b border-[#E5E0D5] bg-[#FBF9F5] py-8 sm:py-12 lg:py-14">
+        <div class="mx-auto w-full max-w-[1200px] px-4 sm:px-6">
           <!-- Nezávislé vyhlásenie (unboxed metadata with · separators) -->
-          <div class="mb-5 flex flex-wrap items-center gap-2 text-xs text-slate-600">
+          <div class="mb-4 sm:mb-5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-600">
             <span class="font-semibold text-[#0F1D36]">Nezávislá slovenská právno-informačná platforma</span>
             <span aria-hidden="true">·</span>
             <span>Zákon č. 8/2009 Z. z. o cestnej premávke</span>
@@ -22,34 +22,31 @@ import { RetentionReason } from '../core/legal-data';
             <span>Aktualizované pre rok 2026</span>
           </div>
 
-          <div class="grid grid-cols-1 items-stretch gap-10 lg:grid-cols-12">
+          <div class="grid grid-cols-1 items-stretch gap-8 lg:grid-cols-12 lg:gap-10">
             <!-- Left 7 Cols: Editorial Proposition -->
             <div class="flex flex-col justify-between lg:col-span-7">
               <div>
-                <h1
-                  class="font-serif-editorial text-[#0F1D36] font-semibold tracking-tight leading-[1.12]"
-                  style="font-size: clamp(2.25rem, 4vw, 3.6rem);"
-                >
+                <h1 class="font-serif-editorial text-[clamp(1.85rem,4vw,3.5rem)] text-[#0F1D36] font-semibold tracking-tight leading-[1.12]">
                   Zadržali vám vodičský preukaz? Zistite presný zákonný postup od prvého dňa až po návrat za volant.
                 </h1>
-                <p class="mt-6 max-w-2xl text-base leading-relaxed text-slate-700">
+                <p class="mt-5 sm:mt-6 max-w-2xl text-sm sm:text-base leading-relaxed text-slate-700">
                   Prevedieme vás lehotami podľa § 70, § 71 a § 289 Trestného zákona, vypočítame orientačné náklady a termín možného skrátenia zákazu po polovici trestu, pripravíme formálne písomné podania a prepojíme vás s overeným dopravným advokátom alebo psychológom.
                 </p>
               </div>
 
-              <div class="mt-8 flex flex-wrap items-center gap-4">
+              <div class="mt-6 sm:mt-8 flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3 sm:gap-4">
                 <a
                   routerLink="/kalkulacka"
-                  class="inline-flex items-center gap-2 rounded-lg bg-[#B45309] px-6 py-3.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#92400E] whitespace-nowrap shrink-0"
+                  class="inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-lg bg-[#B45309] px-5 sm:px-6 py-3.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#92400E]"
                 >
-                  <mat-icon class="text-[20px]">calculate</mat-icon>
+                  <mat-icon class="text-[20px] shrink-0">calculate</mat-icon>
                   <span>Spustiť bezplatnú kalkulačku</span>
                 </a>
                 <a
                   routerLink="/moj-pripad"
-                  class="inline-flex items-center gap-2 rounded-lg border border-[#0F1D36]/20 bg-white px-5 py-3.5 text-sm font-semibold text-[#0F1D36] transition-colors hover:bg-stone-100 whitespace-nowrap shrink-0"
+                  class="inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-lg border border-[#0F1D36]/20 bg-white px-5 py-3.5 text-sm font-semibold text-[#0F1D36] transition-colors hover:bg-stone-100"
                 >
-                  <mat-icon class="text-[20px]">folder_special</mat-icon>
+                  <mat-icon class="text-[20px] shrink-0">folder_special</mat-icon>
                   <span>Otvoriť Môj prípad ({{ caseState.timeline().length }} krokov)</span>
                 </a>
               </div>
@@ -57,7 +54,7 @@ import { RetentionReason } from '../core/legal-data';
 
             <!-- Right 5 Cols: Quick Situation Selector Card -->
             <div class="lg:col-span-5">
-              <div class="flex h-full flex-col justify-between rounded-xl border border-[#E5E0D5] bg-white p-6 shadow-sm">
+              <div class="flex h-full flex-col justify-between rounded-xl border border-[#E5E0D5] bg-white p-5 sm:p-6 shadow-sm">
                 <div>
                   <div class="flex items-center justify-between border-b border-[#E5E0D5] pb-4">
                     <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">
@@ -131,33 +128,33 @@ import { RetentionReason } from '../core/legal-data';
           </div>
 
           <!-- Full-width 4-column Statutory Key Metrics Strip -->
-          <div class="mt-12 grid grid-cols-1 gap-4 border-t border-[#E5E0D5] pt-8 sm:grid-cols-2 lg:grid-cols-4">
-            <div class="rounded-xl border border-[#E5E0D5] bg-white p-5">
-              <div class="font-mono-tabular text-2xl font-semibold text-[#0F1D36]">15 dní</div>
+          <div class="mt-8 sm:mt-10 grid grid-cols-1 gap-4 border-t border-[#E5E0D5] pt-6 sm:pt-8 sm:grid-cols-2 lg:grid-cols-4">
+            <div class="rounded-xl border border-[#E5E0D5] bg-white p-4 sm:p-5">
+              <div class="font-mono-tabular text-xl sm:text-2xl font-semibold text-[#0F1D36]">15 dní</div>
               <div class="mt-1 text-sm font-semibold text-[#0F1D36]">Rozhodnutie o zadržaní (§ 70)</div>
               <p class="mt-1 text-xs text-slate-600">
                 Zákonná lehota, v ktorej orgán PZ spravidla vydá rozhodnutie o zadržaní preukazu a maximálna doba dočasnej jazdy.
               </p>
             </div>
 
-            <div class="rounded-xl border border-[#E5E0D5] bg-white p-5">
-              <div class="font-mono-tabular text-2xl font-semibold text-[#0F1D36]">0,48 mg/l (1,00 ‰)</div>
+            <div class="rounded-xl border border-[#E5E0D5] bg-white p-4 sm:p-5">
+              <div class="font-mono-tabular text-xl sm:text-2xl font-semibold text-[#0F1D36]">0,48 mg/l (1,00 ‰)</div>
               <div class="mt-1 text-sm font-semibold text-[#0F1D36]">Trestnoprávna hranica (§ 289 TZ)</div>
               <p class="mt-1 text-xs text-slate-600">
                 Koncentrácia alkoholu v dychu (alebo odmietnutie testu), od ktorej sa prípad posudzuje ako prečin v trestnom konaní.
               </p>
             </div>
 
-            <div class="rounded-xl border border-[#E5E0D5] bg-white p-5">
-              <div class="font-mono-tabular text-2xl font-semibold text-[#0F1D36]">1/2 zákazu</div>
+            <div class="rounded-xl border border-[#E5E0D5] bg-white p-4 sm:p-5">
+              <div class="font-mono-tabular text-xl sm:text-2xl font-semibold text-[#0F1D36]">1/2 zákazu</div>
               <div class="mt-1 text-sm font-semibold text-[#0F1D36]">Žiadosť o upustenie od zvyšku</div>
               <p class="mt-1 text-xs text-slate-600">
                 Po vykonaní polovice trestu a splnení povinností možno požiadať o podmienečné upustenie od zvyšku zákazu činnosti.
               </p>
             </div>
 
-            <div class="rounded-xl border border-[#E5E0D5] bg-white p-5">
-              <div class="font-mono-tabular text-2xl font-semibold text-[#0F1D36]">9 € – 99 €</div>
+            <div class="rounded-xl border border-[#E5E0D5] bg-white p-4 sm:p-5">
+              <div class="font-mono-tabular text-xl sm:text-2xl font-semibold text-[#0F1D36]">9 € – 99 €</div>
               <div class="mt-1 text-sm font-semibold text-[#0F1D36]">Transparentné riešenie</div>
               <p class="mt-1 text-xs text-slate-600">
                 Bezplatná kalkulačka a sprievodca, administratívne vzory od 9 € s PDF exportom alebo kompletná koordinácia prípadu.
@@ -168,7 +165,7 @@ import { RetentionReason } from '../core/legal-data';
       </section>
 
       <!-- 4-Step Editorial Process Architecture -->
-      <section class="mx-auto max-w-[1200px] px-6">
+      <section class="mx-auto max-w-[1200px] px-4 sm:px-6">
         <div class="flex flex-col justify-between gap-4 border-b border-[#E5E0D5] pb-6 md:flex-row md:items-end">
           <div>
             <span class="text-xs font-semibold uppercase tracking-wider text-[#B45309]">
@@ -293,11 +290,11 @@ import { RetentionReason } from '../core/legal-data';
       </section>
 
       <!-- Proof & Public Benefit Adjacent Section ("Druhý štart za volantom") -->
-      <section class="mx-auto max-w-[1200px] px-6">
-        <div class="rounded-xl border border-[#E5E0D5] bg-white p-8 lg:p-10">
+      <section class="mx-auto max-w-[1200px] px-4 sm:px-6">
+        <div class="rounded-xl border border-[#E5E0D5] bg-white p-5 sm:p-8 lg:p-10">
           <div class="grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
             <div class="lg:col-span-8">
-              <div class="flex items-center gap-2 text-xs text-slate-500">
+              <div class="flex flex-wrap items-center gap-2 text-xs text-slate-500">
                 <span class="font-semibold text-[#166534]">Verejnoprospešná iniciatíva</span>
                 <span aria-hidden="true">·</span>
                 <span>Bezplatná prvá pomoc a prevencia</span>
@@ -311,9 +308,9 @@ import { RetentionReason } from '../core/legal-data';
               <div class="mt-6 flex flex-wrap items-center gap-4">
                 <a
                   routerLink="/druhy-start"
-                  class="inline-flex items-center gap-2 rounded-lg bg-[#0F1D36] px-5 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-[#182B4D] whitespace-nowrap shrink-0"
+                  class="inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-lg bg-[#0F1D36] px-5 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-[#182B4D]"
                 >
-                  <mat-icon class="text-[18px]">volunteer_activism</mat-icon>
+                  <mat-icon class="text-[18px] shrink-0">volunteer_activism</mat-icon>
                   <span>Otvoriť Druhý štart za volantom (Zdarma)</span>
                 </a>
                 <span class="text-xs text-slate-500">
@@ -325,7 +322,7 @@ import { RetentionReason } from '../core/legal-data';
               </div>
             </div>
 
-            <div class="rounded-xl border border-[#E5E0D5] bg-[#FBF9F5] p-6 lg:col-span-4">
+            <div class="rounded-xl border border-[#E5E0D5] bg-[#FBF9F5] p-5 sm:p-6 lg:col-span-4">
               <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">
                 Právna a etická hranica portálu
               </div>
@@ -340,7 +337,7 @@ import { RetentionReason } from '../core/legal-data';
                 </li>
                 <li class="flex items-start gap-2">
                   <mat-icon class="text-[16px] text-[#B45309] shrink-0">lock</mat-icon>
-                  <span>Citlivé údaje o priestupkoch a konaniach ostávajú uložené výhradne vo vašom zariadení.</span>
+                  <span>Citlivé údaje o priestupkoch a konaniach sú izolované pod vaším zariadením alebo overeným účtom.</span>
                 </li>
               </ul>
             </div>
@@ -349,7 +346,7 @@ import { RetentionReason } from '../core/legal-data';
       </section>
 
       <!-- SEO Poradňa, Zostatkový alkohol & P2 Prevention Strip -->
-      <section class="mx-auto max-w-[1200px] px-6">
+      <section class="mx-auto max-w-[1200px] px-4 sm:px-6">
         <div class="flex flex-col justify-between gap-4 border-b border-[#E5E0D5] pb-5 md:flex-row md:items-end">
           <div>
             <span class="text-xs font-semibold uppercase tracking-wider text-[#B45309]">

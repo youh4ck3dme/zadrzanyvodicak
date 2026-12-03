@@ -1,18 +1,18 @@
-<div class="min-h-screen flex flex-col bg-[#FBF9F5] text-[#0F1D36]">
+<div class="min-h-[100dvh] w-full flex flex-col bg-[#FBF9F5] text-[#0F1D36]">
   <!-- Strict 3-Zone One-Row Top Bar Contract (no-print) -->
   <header class="no-print sticky top-0 z-30 border-b border-[#E5E0D5] bg-[#FBF9F5]/95 backdrop-blur-xs">
-    <div class="mx-auto flex max-w-[1200px] items-center justify-between gap-8 px-6 py-4">
+    <div class="mx-auto flex max-w-[1200px] items-center justify-between gap-3 px-4 py-3 sm:gap-5 sm:px-6 sm:py-4 lg:gap-8">
       <!-- Zone 1: Single text element Brand Wordmark -->
       <a
         routerLink="/"
         (click)="closeMobileMenu()"
-        class="font-serif-editorial text-xl font-bold tracking-tight text-[#0F1D36] whitespace-nowrap shrink-0"
+        class="font-serif-editorial text-lg sm:text-xl font-bold tracking-tight text-[#0F1D36] whitespace-nowrap shrink-0"
       >
         zadrzanyvodicak.sk
       </a>
 
       <!-- Zone 2: 5 concise single-line text navigation links -->
-      <nav aria-label="Hlavná navigácia" class="hidden md:flex items-center gap-6 text-sm font-medium text-slate-700">
+      <nav aria-label="Hlavná navigácia" class="hidden md:flex items-center gap-4 lg:gap-6 text-[13px] lg:text-sm font-medium text-slate-700">
         <a
           routerLink="/kalkulacka"
           routerLinkActive="text-[#0F1D36] font-semibold underline decoration-[#B45309] decoration-2 underline-offset-8"
@@ -51,11 +51,11 @@
       </nav>
 
       <!-- Zone 3: 1 primary action -->
-      <div class="flex items-center gap-3 shrink-0">
+      <div class="flex items-center gap-2 sm:gap-3 shrink-0">
         <a
           routerLink="/moj-pripad"
           (click)="closeMobileMenu()"
-          class="inline-flex items-center gap-1.5 rounded-lg bg-[#0F1D36] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#182B4D] whitespace-nowrap shrink-0"
+          class="inline-flex items-center gap-1.5 rounded-lg bg-[#0F1D36] px-3 py-2 sm:px-4 text-xs font-semibold text-white transition-colors hover:bg-[#182B4D] whitespace-nowrap shrink-0"
         >
           <mat-icon class="text-[16px]">folder_special</mat-icon>
           <span>Môj prípad</span>
@@ -64,6 +64,7 @@
         <button
           type="button"
           (click)="toggleMobileMenu()"
+          [attr.aria-expanded]="mobileMenuOpen()"
           aria-label="Otvoriť mobilné menu"
           class="inline-flex items-center justify-center rounded-lg border border-[#E5E0D5] bg-white p-2 text-[#0F1D36] md:hidden"
         >
@@ -74,14 +75,14 @@
 
     <!-- Mobile Navigation Drawer -->
     @if (mobileMenuOpen()) {
-      <div class="border-t border-[#E5E0D5] bg-white px-6 py-4 md:hidden">
-        <div class="flex flex-col space-y-3 text-sm font-medium text-[#0F1D36]">
-          <a routerLink="/kalkulacka" (click)="closeMobileMenu()" class="py-1">Kalkulačka</a>
-          <a routerLink="/dokumenty" (click)="closeMobileMenu()" class="py-1">Dokumenty</a>
-          <a routerLink="/odbornici" (click)="closeMobileMenu()" class="py-1">Odborníci</a>
-          <a routerLink="/sluzby" (click)="closeMobileMenu()" class="py-1">Služby</a>
-          <a routerLink="/druhy-start" (click)="closeMobileMenu()" class="py-1">Druhý štart</a>
-          <a routerLink="/moj-pripad" (click)="closeMobileMenu()" class="py-1 font-semibold text-[#B45309]">
+      <div class="max-h-[calc(100dvh-3.75rem)] overflow-y-auto border-t border-[#E5E0D5] bg-white px-4 py-4 sm:px-6 md:hidden">
+        <div class="flex flex-col divide-y divide-[#E5E0D5]/60 text-sm font-medium text-[#0F1D36]">
+          <a routerLink="/kalkulacka" (click)="closeMobileMenu()" class="py-2.5">Kalkulačka</a>
+          <a routerLink="/dokumenty" (click)="closeMobileMenu()" class="py-2.5">Dokumenty</a>
+          <a routerLink="/odbornici" (click)="closeMobileMenu()" class="py-2.5">Odborníci</a>
+          <a routerLink="/sluzby" (click)="closeMobileMenu()" class="py-2.5">Služby</a>
+          <a routerLink="/druhy-start" (click)="closeMobileMenu()" class="py-2.5">Druhý štart</a>
+          <a routerLink="/moj-pripad" (click)="closeMobileMenu()" class="py-2.5 font-semibold text-[#B45309]">
             Môj prípad
           </a>
         </div>
@@ -91,16 +92,16 @@
 
   <!-- Toast Feedback Banner (no-print) -->
   @if (caseState.notificationMessage()) {
-    <div class="no-print border-b border-[#E5E0D5] bg-[#0F1D36] px-6 py-2.5 text-white">
-      <div class="mx-auto flex max-w-[1200px] items-center justify-between gap-4 text-xs">
-        <div class="flex items-center gap-2">
-          <mat-icon class="text-[16px] text-amber-400">check_circle</mat-icon>
-          <span>{{ caseState.notificationMessage() }}</span>
+    <div class="no-print border-b border-[#E5E0D5] bg-[#0F1D36] px-4 py-2.5 sm:px-6 text-white">
+      <div class="mx-auto flex max-w-[1200px] items-center justify-between gap-3 text-xs">
+        <div class="flex items-center gap-2 min-w-0">
+          <mat-icon class="text-[16px] text-amber-400 shrink-0">check_circle</mat-icon>
+          <span class="break-words">{{ caseState.notificationMessage() }}</span>
         </div>
         <button
           type="button"
           (click)="caseState.dismissNotification()"
-          class="text-stone-300 hover:text-white"
+          class="text-stone-300 hover:text-white shrink-0"
         >
           Zavrieť
         </button>
@@ -108,14 +109,14 @@
     </div>
   }
 
-  <!-- Main Content -->
-  <main class="flex-1">
+  <!-- Main Content (Full 100dvh responsive container) -->
+  <main class="flex-1 flex flex-col w-full min-w-0">
     <router-outlet></router-outlet>
   </main>
 
   <!-- Quiet Editorial Legal Footer (no-print) -->
-  <footer class="no-print border-t border-[#E5E0D5] bg-white py-10 text-xs text-slate-600">
-    <div class="mx-auto max-w-[1200px] px-6">
+  <footer class="no-print border-t border-[#E5E0D5] bg-white py-8 sm:py-10 text-xs text-slate-600 pb-[max(2rem,env(safe-area-inset-bottom))]">
+    <div class="mx-auto max-w-[1200px] px-4 sm:px-6">
       <div class="grid grid-cols-1 gap-8 md:grid-cols-12">
         <div class="md:col-span-5">
           <div class="font-serif-editorial text-lg font-bold text-[#0F1D36]">

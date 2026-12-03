@@ -17,17 +17,17 @@ type SolutionTab = 'testery' | 'autoskoly' | 'doprava';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [RouterLink, MatIconModule],
   template: `
-    <div class="mx-auto max-w-[1200px] px-6 py-10 lg:py-12">
+    <div class="screen-dvh mx-auto max-w-[1200px] px-4 py-6 sm:px-6 sm:py-10 lg:py-12">
       <!-- Page Header -->
       <div class="border-b border-[#E5E0D5] pb-6">
-        <div class="flex flex-wrap items-center gap-2 text-xs text-slate-600">
+        <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-600">
           <span class="font-semibold text-[#B45309]">Doplnkové P2 riešenia pre vodičov</span>
           <span aria-hidden="true">·</span>
           <span>Prevencia, kondičné jazdy a bezpečná náhradná mobilita</span>
           <span aria-hidden="true">·</span>
           <span>Transparentné partnerské porovnanie</span>
         </div>
-        <h1 class="mt-2 font-serif-editorial text-3xl font-semibold text-[#0F1D36] lg:text-4xl">
+        <h1 class="mt-2 font-serif-editorial text-2xl sm:text-3xl font-semibold text-[#0F1D36] lg:text-4xl">
           Alkohol testery, kondičné jazdy a legálna náhradná doprava
         </h1>
         <p class="mt-2 max-w-3xl text-sm leading-relaxed text-slate-600">
@@ -36,15 +36,15 @@ type SolutionTab = 'testery' | 'autoskoly' | 'doprava';
       </div>
 
       <!-- Segmented Module Tabs -->
-      <div class="mt-6 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[#E5E0D5] bg-white p-3 shadow-xs">
-        <div class="flex flex-wrap items-center gap-1 rounded-lg bg-[#FBF9F5] p-1">
+      <div class="mt-6 flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center justify-between gap-4 rounded-xl border border-[#E5E0D5] bg-white p-3 shadow-xs">
+        <div class="grid grid-cols-1 sm:flex sm:flex-wrap items-center gap-1 rounded-lg bg-[#FBF9F5] p-1">
           <button
             type="button"
             (click)="activeTab.set('testery')"
             [class]="
               activeTab() === 'testery'
-                ? 'rounded-md bg-[#0F1D36] px-4 py-2 text-xs font-semibold text-white whitespace-nowrap shrink-0'
-                : 'rounded-md px-4 py-2 text-xs font-medium text-slate-600 hover:text-[#0F1D36] whitespace-nowrap shrink-0'
+                ? 'rounded-md bg-[#0F1D36] px-4 py-2 text-xs font-semibold text-white text-left sm:text-center'
+                : 'rounded-md px-4 py-2 text-xs font-medium text-slate-600 hover:text-[#0F1D36] text-left sm:text-center'
             "
           >
             01. Alkohol testery (prevencia)
@@ -54,8 +54,8 @@ type SolutionTab = 'testery' | 'autoskoly' | 'doprava';
             (click)="activeTab.set('autoskoly')"
             [class]="
               activeTab() === 'autoskoly'
-                ? 'rounded-md bg-[#0F1D36] px-4 py-2 text-xs font-semibold text-white whitespace-nowrap shrink-0'
-                : 'rounded-md px-4 py-2 text-xs font-medium text-slate-600 hover:text-[#0F1D36] whitespace-nowrap shrink-0'
+                ? 'rounded-md bg-[#0F1D36] px-4 py-2 text-xs font-semibold text-white text-left sm:text-center'
+                : 'rounded-md px-4 py-2 text-xs font-medium text-slate-600 hover:text-[#0F1D36] text-left sm:text-center'
             "
           >
             02. Autoškoly a kondičné jazdy
@@ -65,8 +65,8 @@ type SolutionTab = 'testery' | 'autoskoly' | 'doprava';
             (click)="activeTab.set('doprava')"
             [class]="
               activeTab() === 'doprava'
-                ? 'rounded-md bg-[#0F1D36] px-4 py-2 text-xs font-semibold text-white whitespace-nowrap shrink-0'
-                : 'rounded-md px-4 py-2 text-xs font-medium text-slate-600 hover:text-[#0F1D36] whitespace-nowrap shrink-0'
+                ? 'rounded-md bg-[#0F1D36] px-4 py-2 text-xs font-semibold text-white text-left sm:text-center'
+                : 'rounded-md px-4 py-2 text-xs font-medium text-slate-600 hover:text-[#0F1D36] text-left sm:text-center'
             "
           >
             03. Bezpečná náhradná doprava

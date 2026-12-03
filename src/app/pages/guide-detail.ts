@@ -12,7 +12,7 @@ import { SeoMeta } from '../core/seo-meta';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [RouterLink, MatIconModule],
   template: `
-    <div class="mx-auto max-w-[1200px] px-6 py-10 lg:py-12">
+    <div class="screen-dvh mx-auto max-w-[1200px] px-4 py-6 sm:px-6 sm:py-10 lg:py-12">
       <!-- Breadcrumb Navigation -->
       <nav aria-label="Navigačná cesta" class="mb-6 flex flex-wrap items-center gap-2 text-xs text-slate-500">
         <a routerLink="/" class="hover:text-[#0F1D36]">Domov</a>
@@ -23,11 +23,11 @@ import { SeoMeta } from '../core/seo-meta';
       </nav>
 
       <!-- Editorial 70 / 30 Asymmetric Reading Layout -->
-      <div class="grid grid-cols-1 items-start gap-10 lg:grid-cols-12">
+      <div class="grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-10">
         <!-- Main Reading Column (8 cols, constrained prose width) -->
-        <article class="lg:col-span-8">
+        <article class="lg:col-span-8 min-w-0">
           <header class="border-b border-[#E5E0D5] pb-6">
-            <div class="flex flex-wrap items-center gap-2 text-xs text-slate-600">
+            <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-600">
               <span class="font-semibold text-[#B45309]">{{ article().categoryLabel }}</span>
               <span aria-hidden="true">·</span>
               <span class="font-mono-tabular">{{ article().legalBasis }}</span>
@@ -37,11 +37,11 @@ import { SeoMeta } from '../core/seo-meta';
               <span>{{ article().updatedLabel }}</span>
             </div>
 
-            <h1 class="mt-3 font-serif-editorial text-3xl font-semibold leading-tight text-[#0F1D36] lg:text-4xl">
+            <h1 class="mt-3 font-serif-editorial text-2xl sm:text-3xl font-semibold leading-tight text-[#0F1D36] lg:text-4xl">
               {{ article().title }}
             </h1>
 
-            <p class="mt-4 max-w-2xl text-base leading-relaxed text-slate-700">
+            <p class="mt-4 max-w-2xl text-sm sm:text-base leading-relaxed text-slate-700">
               {{ article().lead }}
             </p>
           </header>
