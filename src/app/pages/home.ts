@@ -164,6 +164,45 @@ import { RetentionReason } from '../core/legal-data';
         </div>
       </section>
 
+      <!-- Editorial Visual Banner Showcase (Hero & Services Identity) -->
+      <section class="mx-auto max-w-[1200px] px-4 sm:px-6">
+        <div class="relative overflow-hidden rounded-2xl border border-[#E5E0D5] bg-[#0F1D36] shadow-sm">
+          <img
+            src="/banners/hero-services-banner.jpg"
+            alt="Otvorená slovenská cesta na úsvite — symbol prehľadného návratu k vodičskému preukazu"
+            width="1600"
+            height="900"
+            loading="eager"
+            class="h-[220px] w-full object-cover sm:h-[290px] lg:h-[340px]"
+          />
+          <div class="absolute inset-0 bg-gradient-to-t from-[#0F1D36]/92 via-[#0F1D36]/45 to-transparent"></div>
+          <div class="absolute inset-x-0 bottom-0 flex flex-col justify-between gap-4 p-5 sm:flex-row sm:items-end sm:p-7 lg:p-8">
+            <div class="max-w-2xl">
+              <div class="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-amber-400">
+                <img
+                  src="/brand/logo-mark.svg"
+                  alt=""
+                  width="22"
+                  height="22"
+                  class="h-5.5 w-5.5 rounded-full"
+                />
+                <span>zadrzanyvodicak.sk · Jasný postup bez stresu</span>
+              </div>
+              <h2 class="mt-2 font-serif-editorial text-xl font-semibold text-white sm:text-2xl lg:text-3xl">
+                Od zadržania preukazu až po bezpečný návrat na cestu v jednom prehľade
+              </h2>
+            </div>
+            <a
+              routerLink="/sluzby"
+              class="inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#B45309] px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-[#92400E] whitespace-nowrap shrink-0"
+            >
+              <span>Pozrieť Kompletný servis</span>
+              <mat-icon class="text-[16px]">arrow_forward</mat-icon>
+            </a>
+          </div>
+        </div>
+      </section>
+
       <!-- 4-Step Editorial Process Architecture -->
       <section class="mx-auto max-w-[1200px] px-4 sm:px-6">
         <div class="flex flex-col justify-between gap-4 border-b border-[#E5E0D5] pb-6 md:flex-row md:items-end">

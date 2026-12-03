@@ -14,6 +14,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { Unsubscribe } from 'firebase/firestore';
 import { FirebaseService } from '../core/firebase.service';
 import { CaseState } from '../core/case-state';
+import { LoadingSpinner } from '../shared/loading-spinner';
 import {
   InquiryStatus,
   PartnerInquiry,
@@ -40,7 +41,7 @@ const ORDER_STATUS_OPTIONS: ServiceOrderStatus[] = [
 @Component({
   selector: 'app-admin',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, MatIconModule],
+  imports: [RouterLink, MatIconModule, LoadingSpinner],
   template: `
     <div class="screen-dvh mx-auto max-w-[1200px] px-4 py-6 sm:px-6 sm:py-10 lg:py-12 space-y-8">
       <!-- Header -->
@@ -91,10 +92,11 @@ const ORDER_STATUS_OPTIONS: ServiceOrderStatus[] = [
       </div>
 
       @if (!firebase.authReady()) {
-        <div class="rounded-xl border border-[#E5E0D5] bg-white p-10 text-center">
-          <div class="text-sm font-semibold text-[#0F1D36]">Overujem prihlásenie a oprávnenia správcu...</div>
-          <p class="mt-1 text-xs text-slate-500">Pripájame sa k Firebase Authentication.</p>
-        </div>
+        <app-loading-spinner
+          variant="card"
+          label="Overujem prihlásenie a oprávnenia správcu..."
+          sublabel="Pripájame sa k Firebase Authentication."
+        />
       } @else if (!firebase.isAdmin()) {
         <!-- Locked Editorial Gate -->
         <div class="mx-auto max-w-xl rounded-xl border border-[#E5E0D5] bg-white p-8 shadow-xs">
@@ -120,14 +122,17 @@ const ORDER_STATUS_OPTIONS: ServiceOrderStatus[] = [
                     [disabled]="firebase.authLoading()"
                     class="inline-flex items-center gap-2 rounded-lg bg-[#0F1D36] px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-[#182B4D] disabled:opacity-60"
                   >
-                    <mat-icon class="text-[17px]">login</mat-icon>
-                    <span>
-                      @if (firebase.authLoading()) {
-                        Prihlasujem cez Google...
-                      } @else {
-                        Prihlásiť sa cez Google
-                      }
-                    </span>
+                    @if (firebase.authLoading()) {
+                      <app-loading-spinner
+                        variant="inline"
+                        size="sm"
+                        tone="light"
+                        label="Prihlasujem cez Google..."
+                      />
+                    } @else {
+                      <mat-icon class="text-[17px]">login</mat-icon>
+                      <span>Prihlásiť sa cez Google</span>
+                    }
                   </button>
                   <a
                     routerLink="/"

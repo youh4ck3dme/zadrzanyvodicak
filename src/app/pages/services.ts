@@ -28,6 +28,27 @@ import { SLOVAK_REGIONS, SlovakRegion } from '../core/legal-data';
         </p>
       </div>
 
+      <!-- Editorial Services Banner -->
+      <div class="mt-6 overflow-hidden rounded-2xl border border-[#E5E0D5] bg-[#0F1D36] relative shadow-xs">
+        <img
+          src="/banners/hero-services-banner.jpg"
+          alt="Asistovaná koordinácia prípadu a návratu za volant — zadrzanyvodicak.sk"
+          width="1600"
+          height="900"
+          class="h-[180px] w-full object-cover sm:h-[220px] lg:h-[250px]"
+        />
+        <div class="absolute inset-0 bg-gradient-to-r from-[#0F1D36]/92 via-[#0F1D36]/60 to-transparent"></div>
+        <div class="absolute inset-0 flex flex-col justify-end sm:justify-center p-5 sm:p-7 max-w-2xl">
+          <div class="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-amber-400">
+            <img src="/brand/logo-mark.svg" alt="" width="20" height="20" class="h-5 w-5 rounded-full" />
+            <span>Kompletný servis zadrzanyvodicak.sk</span>
+          </div>
+          <p class="mt-1.5 font-serif-editorial text-lg sm:text-2xl font-semibold text-white">
+            Sledovanie lehôt, formálna kontrola žiadostí a rezervácia psychotestov bez zbytočných prieťahov.
+          </p>
+        </div>
+      </div>
+
       <!-- Main Split Layout: Left 7 Cols Package Comparison + Right 5 Cols Order Form -->
       <div class="mt-6 sm:mt-8 grid grid-cols-1 items-start gap-6 sm:gap-8 lg:grid-cols-12">
         <!-- Left 7 Cols: Packages -->

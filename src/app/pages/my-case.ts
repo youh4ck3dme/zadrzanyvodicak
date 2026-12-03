@@ -10,12 +10,14 @@ import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { Router, RouterLink } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
 import { CaseState } from '../core/case-state';
+import { PwaService } from '../core/pwa.service';
 import { SavedDocument } from '../core/legal-data';
+import { LoadingSpinner } from '../shared/loading-spinner';
 
 @Component({
   selector: 'app-my-case',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ReactiveFormsModule, RouterLink, MatIconModule],
+  imports: [ReactiveFormsModule, RouterLink, MatIconModule, LoadingSpinner],
   template: `
     <div class="screen-dvh mx-auto max-w-[1200px] px-4 py-6 sm:px-6 sm:py-10 lg:py-12 space-y-8 sm:space-y-10">
       <!-- Page Header & Privacy Controls -->
@@ -106,7 +108,11 @@ import { SavedDocument } from '../core/legal-data';
                 <div class="flex flex-wrap items-center gap-2 text-xs">
                   <span class="font-semibold text-[#166534]">
                     @if (caseState.cloudSyncing()) {
-                      Synchronizujem s Firebase Firestore...
+                      <app-loading-spinner
+                        variant="inline"
+                        size="sm"
+                        label="Synchronizujem s Firebase Firestore..."
+                      />
                     } @else {
                       Synchronizované vo Firebase Firestore
                     }
@@ -170,14 +176,17 @@ import { SavedDocument } from '../core/legal-data';
               [disabled]="caseState.firebase.authLoading()"
               class="inline-flex items-center justify-center gap-2 rounded-lg bg-[#0F1D36] px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-[#182B4D] disabled:opacity-60 whitespace-nowrap shrink-0"
             >
-              <mat-icon class="text-[17px]">login</mat-icon>
-              <span>
-                @if (caseState.firebase.authLoading()) {
-                  Pripájam účet Google...
-                } @else {
-                  Prihlásiť sa cez Google
-                }
-              </span>
+              @if (caseState.firebase.authLoading()) {
+                <app-loading-spinner
+                  variant="inline"
+                  size="sm"
+                  tone="light"
+                  label="Pripájam účet Google..."
+                />
+              } @else {
+                <mat-icon class="text-[17px]">login</mat-icon>
+                <span>Prihlásiť sa cez Google</span>
+              }
             </button>
           </div>
         }
@@ -195,6 +204,37 @@ import { SavedDocument } from '../core/legal-data';
           </div>
         }
       </div>
+
+      <!-- PWA Quick Install Card (Hidden automatically when already running in standalone mode) -->
+      @if (!pwa.isStandalone()) {
+        <div class="flex flex-col justify-between gap-4 rounded-xl border border-[#E5E0D5] bg-[#FBF9F5] p-4 sm:flex-row sm:items-center sm:px-5">
+          <div class="flex items-center gap-3.5">
+            <img
+              src="/brand/logo-mark.svg"
+              alt="Ikona Vodičák SK"
+              width="40"
+              height="40"
+              class="h-10 w-10 rounded-full shrink-0"
+            />
+            <div>
+              <div class="text-sm font-semibold text-[#0F1D36]">
+                Majte Môj prípad a termíny priamo na ploche mobilu (PWA)
+              </div>
+              <p class="text-xs text-slate-600">
+                Funguje aj bez internetu — okamžitý prístup ku kalkulačke lehôt, uloženým žiadostiam a zoznamu úloh.
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            (click)="installPwa()"
+            class="inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#0F1D36]/20 bg-white px-4 py-2 text-xs font-semibold text-[#0F1D36] transition-colors hover:bg-[#0F1D36] hover:text-white whitespace-nowrap shrink-0"
+          >
+            <mat-icon class="text-[16px]">install_mobile</mat-icon>
+            <span>Nainštalovať aplikáciu</span>
+          </button>
+        </div>
+      }
 
       <!-- Optional JSON Restore Panel -->
       @if (showImportPanel()) {
@@ -546,6 +586,7 @@ import { SavedDocument } from '../core/legal-data';
 })
 export class MyCasePage {
   readonly caseState = inject(CaseState);
+  readonly pwa = inject(PwaService);
   private readonly router = inject(Router);
   private readonly platformId = inject(PLATFORM_ID);
   private readonly isBrowser = isPlatformBrowser(this.platformId);
@@ -629,5 +670,14 @@ export class MyCasePage {
   async signOut(): Promise<void> {
     await this.caseState.firebase.signOutUser();
     this.caseState.showNotification('Boli ste odhlásený z Google účtu. Môžete ďalej pracovať v lokálnom režime.');
+  }
+
+  async installPwa(): Promise<void> {
+    const outcome = await this.pwa.promptInstall();
+    if (outcome === 'accepted') {
+      this.caseState.showNotification('Aplikácia Vodičák SK bola pridaná na vašu plochu.');
+    } else if (outcome === 'unavailable') {
+      this.pwa.openIosGuide();
+    }
   }
 }

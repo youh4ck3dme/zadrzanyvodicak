@@ -6,12 +6,14 @@ export interface SeoPageConfig {
   title: string;
   description: string;
   canonicalPath?: string;
+  ogImagePath?: string;
   robots?: string;
   jsonLd?: Record<string, unknown>;
 }
 
 const JSON_LD_SCRIPT_ID = 'zadrzanyvodicak-jsonld';
 const DEFAULT_SITE_URL = 'https://zadrzanyvodicak.sk';
+const DEFAULT_OG_IMAGE = '/banners/og-zadrzanyvodicak.png';
 
 @Injectable({
   providedIn: 'root',
@@ -30,6 +32,13 @@ export class SeoMeta {
     this.metaService.updateTag({ property: 'og:description', content: config.description });
     this.metaService.updateTag({ name: 'twitter:title', content: config.title });
     this.metaService.updateTag({ name: 'twitter:description', content: config.description });
+
+    const imagePath = config.ogImagePath ?? DEFAULT_OG_IMAGE;
+    const absoluteImageUrl = imagePath.startsWith('http')
+      ? imagePath
+      : `${DEFAULT_SITE_URL}${imagePath.startsWith('/') ? imagePath : `/${imagePath}`}`;
+    this.metaService.updateTag({ property: 'og:image', content: absoluteImageUrl });
+    this.metaService.updateTag({ name: 'twitter:image', content: absoluteImageUrl });
 
     if (config.robots) {
       this.metaService.updateTag({ name: 'robots', content: config.robots });

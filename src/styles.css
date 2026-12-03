@@ -46,6 +46,35 @@
   width: 100%;
 }
 
+@keyframes zv-orbit-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes zv-gentle-pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.55;
+  }
+}
+
+.zv-spinner-orbit {
+  animation: zv-orbit-spin 0.95s cubic-bezier(0.4, 0.15, 0.25, 1) infinite;
+  transform-origin: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .zv-spinner-orbit {
+    animation: zv-gentle-pulse 1.8s ease-in-out infinite;
+  }
+}
+
 @media print {
   html, body {
     min-height: auto !important;

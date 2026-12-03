@@ -2,11 +2,82 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { RouterLink } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
 import { CaseState } from '../core/case-state';
+import { SeoMeta } from '../core/seo-meta';
 import {
   PREVENTION_QUIZ_QUESTIONS,
   SECOND_START_CHECKLIST,
   SPECIALISTS_CATALOG,
 } from '../core/legal-data';
+
+interface DownloadableBannerAsset {
+  readonly id: string;
+  readonly title: string;
+  readonly format: string;
+  readonly dimensions: string;
+  readonly usage: string;
+  readonly previewSrc: string;
+  readonly downloadSrc: string;
+  readonly fileName: string;
+  readonly aspectClass: string;
+}
+
+const SOCIAL_BANNERS_GALLERY: readonly DownloadableBannerAsset[] = [
+  {
+    id: 'og-main',
+    title: 'OpenGraph & Facebook / LinkedIn baner',
+    format: 'PNG',
+    dimensions: '1200 × 630 px',
+    usage: 'Náhľad odkazu, Facebook, LinkedIn, Messenger a iMessage',
+    previewSrc: '/banners/og-zadrzanyvodicak.png',
+    downloadSrc: '/banners/og-zadrzanyvodicak.png',
+    fileName: 'zadrzanyvodicak-og-1200x630.png',
+    aspectClass: 'aspect-[1200/630]',
+  },
+  {
+    id: 'druhy-start-campaign',
+    title: 'Kampaňový baner Druhý štart za volantom',
+    format: 'PNG',
+    dimensions: '1200 × 630 px',
+    usage: 'Autoškoly, dopravní psychológovia a preventívne články',
+    previewSrc: '/banners/druhy-start-share.png',
+    downloadSrc: '/banners/druhy-start-share.png',
+    fileName: 'zadrzanyvodicak-druhy-start-1200x630.png',
+    aspectClass: 'aspect-[1200/630]',
+  },
+  {
+    id: 'social-square',
+    title: 'Príspevok pre Instagram & Facebook',
+    format: 'PNG',
+    dimensions: '1080 × 1080 px',
+    usage: 'Štvorcový príspevok do feedu s hlavnou výzvou portálu',
+    previewSrc: '/banners/social-instagram-square.png',
+    downloadSrc: '/banners/social-instagram-square.png',
+    fileName: 'zadrzanyvodicak-instagram-1080x1080.png',
+    aspectClass: 'aspect-square max-h-[260px] mx-auto',
+  },
+  {
+    id: 'social-story',
+    title: 'Instagram & TikTok Story',
+    format: 'PNG',
+    dimensions: '1080 × 1920 px',
+    usage: 'Vertikálny celoobrazovkový vizuál do príbehov (9:16)',
+    previewSrc: '/banners/social-story-vertical.png',
+    downloadSrc: '/banners/social-story-vertical.png',
+    fileName: 'zadrzanyvodicak-story-1080x1920.png',
+    aspectClass: 'aspect-[9/16] max-h-[260px] mx-auto',
+  },
+  {
+    id: 'hero-editorial',
+    title: 'Redakčný širokouhlý vizuál (Web & Tlač)',
+    format: 'JPG',
+    dimensions: '1600 × 900 px',
+    usage: 'Čistá fotografia bez textu pre blogy, prezentácie a tlač',
+    previewSrc: '/banners/hero-services-banner.jpg',
+    downloadSrc: '/banners/hero-services-banner.jpg',
+    fileName: 'zadrzanyvodicak-editorial-1600x900.jpg',
+    aspectClass: 'aspect-[16/9]',
+  },
+];
 
 @Component({
   selector: 'app-second-start',
@@ -30,6 +101,36 @@ import {
           Cieľom projektu Druhý štart za volantom je poskytnúť každému vodičovi zrozumiteľný návod po zadržaní vodičského preukazu, sprístupniť bezplatnú prvú orientáciu ľuďom s nízkym príjmom a posilniť prevenciu alkoholu a drog za volantom.
         </p>
       </div>
+
+      <!-- Campaign Visual Banner for Druhý štart za volantom -->
+      <section class="relative overflow-hidden rounded-2xl border border-[#E5E0D5] bg-[#0F1D36] shadow-sm">
+        <img
+          src="/banners/druhy-start-banner.jpg"
+          alt="Kampaňový vizuál Druhý štart za volantom — zodpovedný návrat na slovenské cesty"
+          width="1600"
+          height="900"
+          class="h-[220px] w-full object-cover sm:h-[280px] lg:h-[320px]"
+        />
+        <div class="absolute inset-0 bg-gradient-to-t from-[#0F1D36]/92 via-[#0F1D36]/45 to-transparent"></div>
+        <div class="absolute inset-x-0 bottom-0 flex flex-col justify-between gap-4 p-5 sm:flex-row sm:items-end sm:p-7">
+          <div class="max-w-2xl">
+            <div class="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-amber-400">
+              <img src="/brand/logo-mark.svg" alt="" width="22" height="22" class="h-5.5 w-5.5 rounded-full" />
+              <span>Verejnoprospešná iniciatíva · Bez recidívy</span>
+            </div>
+            <h2 class="mt-1.5 font-serif-editorial text-xl font-semibold text-white sm:text-2xl">
+              Druhý štart za volantom: bezpečný a informovaný návrat na cesty
+            </h2>
+          </div>
+          <a
+            href="#banery"
+            class="inline-flex items-center justify-center gap-1.5 rounded-lg border border-white/25 bg-white/10 px-4 py-2 text-xs font-semibold text-white backdrop-blur-xs transition-colors hover:bg-white/20 whitespace-nowrap shrink-0"
+          >
+            <mat-icon class="text-[16px]">download</mat-icon>
+            <span>Stiahnuť banery a logo</span>
+          </a>
+        </div>
+      </section>
 
       <!-- Section 1: Interactive 5-Step Emergency Guide after Retention -->
       <section class="grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
@@ -316,16 +417,177 @@ import {
           </div>
         </div>
       </section>
+
+      <!-- Section 6: Downloadable Social Banners & Brand Logo Gallery -->
+      <section id="banery" class="scroll-mt-24 border-t border-[#E5E0D5] pt-10 space-y-6">
+        <div class="flex flex-col justify-between gap-4 md:flex-row md:items-end">
+          <div>
+            <span class="text-xs font-semibold uppercase tracking-wider text-[#B45309]">
+              06. Galéria banerov a loga na stiahnutie
+            </span>
+            <h2 class="mt-1 font-serif-editorial text-2xl font-semibold text-[#0F1D36]">
+              Oficiálne vizuály pre sociálne siete, partnerov a prevenciu
+            </h2>
+            <p class="mt-1.5 max-w-2xl text-xs leading-relaxed text-slate-600">
+              Autoškoly, dopravní psychológovia, advokátske kancelárie aj verejnosť si môžu bezplatne stiahnuť pripravené banery a vektorové logo portálu zadrzanyvodicak.sk na šírenie prevencie a projektu Druhý štart.
+            </p>
+          </div>
+          <div class="font-mono-tabular text-xs text-slate-500">
+            Voľné šírenie s uvedením zdroja zadrzanyvodicak.sk
+          </div>
+        </div>
+
+        <!-- Brand Logo Suite Downloads -->
+        <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
+          <div class="flex flex-col justify-between rounded-xl border border-[#E5E0D5] bg-white p-5 sm:p-6 lg:col-span-5">
+            <div class="flex items-center gap-4">
+              <div class="flex h-20 w-20 shrink-0 items-center justify-center rounded-xl border border-[#E5E0D5] bg-[#FBF9F5] p-2.5">
+                <img
+                  src="/brand/logo-mark.svg"
+                  alt="Kruhové logo zadrzanyvodicak.sk — cesta a paragraf"
+                  width="64"
+                  height="64"
+                  class="h-14 w-14"
+                />
+              </div>
+              <div>
+                <div class="text-xs font-semibold uppercase tracking-wider text-[#B45309]">Kruhový znak</div>
+                <h3 class="mt-0.5 font-serif-editorial text-lg font-semibold text-[#0F1D36]">
+                  Cesta a paragraf (§)
+                </h3>
+                <p class="mt-1 text-xs text-slate-600">
+                  Hlavná ikona portálu pre web, sociálne profily a tlačové podklady.
+                </p>
+              </div>
+            </div>
+            <div class="mt-5 flex flex-wrap items-center gap-2 border-t border-[#E5E0D5] pt-4">
+              <a
+                href="/brand/logo-mark.svg"
+                download="zadrzanyvodicak-logo-znak.svg"
+                class="inline-flex items-center gap-1.5 rounded-lg bg-[#0F1D36] px-3 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#182B4D]"
+              >
+                <mat-icon class="text-[15px]">download</mat-icon>
+                <span>SVG (tmavé)</span>
+              </a>
+              <a
+                href="/brand/logo-mark-light.svg"
+                download="zadrzanyvodicak-logo-znak-svetle.svg"
+                class="inline-flex items-center gap-1.5 rounded-lg border border-[#E5E0D5] bg-[#FBF9F5] px-3 py-2 text-xs font-semibold text-[#0F1D36] transition-colors hover:border-[#0F1D36]"
+              >
+                <mat-icon class="text-[15px]">download</mat-icon>
+                <span>SVG (svetlé)</span>
+              </a>
+              <a
+                href="/brand/logo-mark-512.png"
+                download="zadrzanyvodicak-logo-512x512.png"
+                class="inline-flex items-center gap-1.5 rounded-lg border border-[#E5E0D5] bg-white px-3 py-2 text-xs font-semibold text-slate-700 transition-colors hover:border-[#0F1D36]"
+              >
+                <mat-icon class="text-[15px]">image</mat-icon>
+                <span>PNG 512 px</span>
+              </a>
+            </div>
+          </div>
+
+          <div class="flex flex-col justify-between rounded-xl border border-[#E5E0D5] bg-white p-5 sm:p-6 lg:col-span-7">
+            <div class="overflow-hidden rounded-lg border border-[#E5E0D5] bg-[#FBF9F5] p-3">
+              <img
+                src="/brand/logo-horizontal.png"
+                alt="Horizontálne logo zadrzanyvodicak.sk"
+                width="1200"
+                height="320"
+                class="h-auto w-full max-h-[116px] object-contain"
+              />
+            </div>
+            <div class="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[#E5E0D5] pt-4">
+              <div class="text-xs text-slate-600">
+                <strong class="text-[#0F1D36]">Horizontálne logo</strong> · 1200 × 320 px · vhodné pre hlavičky a partnerov
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <a
+                  href="/brand/logo-horizontal.svg"
+                  download="zadrzanyvodicak-logo-horizontalne.svg"
+                  class="inline-flex items-center gap-1.5 rounded-lg bg-[#0F1D36] px-3 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#182B4D]"
+                >
+                  <mat-icon class="text-[15px]">download</mat-icon>
+                  <span>Stiahnuť SVG</span>
+                </a>
+                <a
+                  href="/brand/logo-horizontal.png"
+                  download="zadrzanyvodicak-logo-horizontalne.png"
+                  class="inline-flex items-center gap-1.5 rounded-lg border border-[#E5E0D5] bg-white px-3 py-2 text-xs font-semibold text-[#0F1D36] transition-colors hover:border-[#0F1D36]"
+                >
+                  <mat-icon class="text-[15px]">image</mat-icon>
+                  <span>Stiahnuť PNG</span>
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Social & OpenGraph Banners Grid -->
+        <div class="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+          @for (banner of bannerGallery; track banner.id) {
+            <article class="flex flex-col justify-between overflow-hidden rounded-xl border border-[#E5E0D5] bg-white shadow-xs">
+              <div class="border-b border-[#E5E0D5] bg-[#0F1D36]/5 p-3">
+                <img
+                  [src]="banner.previewSrc"
+                  [alt]="banner.title"
+                  loading="lazy"
+                  class="w-full rounded-lg border border-[#E5E0D5]/80 object-cover"
+                  [class]="banner.aspectClass"
+                />
+              </div>
+              <div class="flex flex-1 flex-col justify-between p-5">
+                <div>
+                  <div class="flex items-center justify-between gap-2 text-[11px] font-mono-tabular text-slate-500">
+                    <span class="font-semibold text-[#B45309]">{{ banner.dimensions }}</span>
+                    <span>{{ banner.format }}</span>
+                  </div>
+                  <h3 class="mt-1.5 font-serif-editorial text-lg font-semibold text-[#0F1D36]">
+                    {{ banner.title }}
+                  </h3>
+                  <p class="mt-1 text-xs leading-relaxed text-slate-600">
+                    {{ banner.usage }}
+                  </p>
+                </div>
+                <div class="mt-4 border-t border-[#E5E0D5] pt-3.5">
+                  <a
+                    [href]="banner.downloadSrc"
+                    [attr.download]="banner.fileName"
+                    class="inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-[#0F1D36]/20 bg-[#FBF9F5] px-3.5 py-2 text-xs font-semibold text-[#0F1D36] transition-colors hover:bg-[#0F1D36] hover:text-white"
+                  >
+                    <mat-icon class="text-[16px]">download</mat-icon>
+                    <span>Stiahnuť baner ({{ banner.format }})</span>
+                  </a>
+                </div>
+              </div>
+            </article>
+          }
+        </div>
+      </section>
     </div>
   `,
 })
 export class SecondStartPage {
   readonly caseState = inject(CaseState);
+  private readonly seoMeta = inject(SeoMeta);
+
   readonly checklistItems = SECOND_START_CHECKLIST;
   readonly quizQuestions = PREVENTION_QUIZ_QUESTIONS;
   readonly lowIncomeSpecialists = SPECIALISTS_CATALOG.filter((s) => s.lowIncomeFriendly);
+  readonly bannerGallery = SOCIAL_BANNERS_GALLERY;
 
   readonly selectedAnswers = signal<Record<string, number>>({});
+
+  constructor() {
+    this.seoMeta.updatePageMeta({
+      title: 'Druhý štart za volantom (Pomoc, prevencia a banery) — zadrzanyvodicak.sk',
+      description:
+        'Verejnoprospešná iniciatíva Druhý štart za volantom: bezplatný krízový sprievodca po zadržaní vodičáku, prevencia alkoholu a galéria banerov na stiahnutie.',
+      canonicalPath: '/druhy-start',
+      ogImagePath: '/banners/druhy-start-share.png',
+    });
+  }
 
   readonly correctAnswersCount = computed(() => {
     const ans = this.selectedAnswers();
