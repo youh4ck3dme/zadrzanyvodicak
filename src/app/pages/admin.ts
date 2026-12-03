@@ -14,6 +14,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { Unsubscribe } from 'firebase/firestore';
 import { FirebaseService } from '../core/firebase.service';
 import { CaseState } from '../core/case-state';
+import { SeoMeta } from '../core/seo-meta';
 import { LoadingSpinner } from '../shared/loading-spinner';
 import {
   InquiryStatus,
@@ -294,7 +295,13 @@ const ORDER_STATUS_OPTIONS: ServiceOrderStatus[] = [
         </div>
 
         <!-- Active Tab Table -->
-        @if (activeTab() === 'inquiries') {
+        @if (recordsLoading()) {
+          <app-loading-spinner
+            variant="card"
+            label="Načítavam dopyty a objednávky z Firebase Firestore..."
+            sublabel="Živá synchronizácia správcovskej evidencie."
+          />
+        } @else if (activeTab() === 'inquiries') {
           <div class="overflow-hidden rounded-xl border border-[#E5E0D5] bg-white shadow-xs">
             @if (filteredInquiries().length === 0) {
               <div class="p-10 text-center">
@@ -358,6 +365,9 @@ const ORDER_STATUS_OPTIONS: ServiceOrderStatus[] = [
                             <option [value]="st">{{ st }}</option>
                           }
                         </select>
+                        @if (updatingId() === inq.id) {
+                          <app-loading-spinner variant="inline" size="sm" label="Ukladám..." />
+                        }
                       </div>
                     </div>
                   </div>
@@ -435,6 +445,9 @@ const ORDER_STATUS_OPTIONS: ServiceOrderStatus[] = [
                             <option [value]="st">{{ st }}</option>
                           }
                         </select>
+                        @if (updatingId() === ord.id) {
+                          <app-loading-spinner variant="inline" size="sm" label="Ukladám..." />
+                        }
                       </div>
                     </div>
                   </div>
@@ -450,6 +463,7 @@ const ORDER_STATUS_OPTIONS: ServiceOrderStatus[] = [
 export class AdminPage {
   readonly firebase = inject(FirebaseService);
   private readonly caseState = inject(CaseState);
+  private readonly seoMeta = inject(SeoMeta);
   private readonly destroyRef = inject(DestroyRef);
   private readonly platformId = inject(PLATFORM_ID);
   private readonly isBrowser = isPlatformBrowser(this.platformId);
@@ -463,6 +477,7 @@ export class AdminPage {
   readonly selectedStatus = signal<string>('all');
   readonly searchQuery = signal<string>('');
   readonly updatingId = signal<string | null>(null);
+  readonly recordsLoading = signal<boolean>(false);
 
   readonly inquiries = signal<PartnerInquiry[]>([]);
   readonly orders = signal<ServicePackageOrder[]>([]);
@@ -527,18 +542,29 @@ export class AdminPage {
   });
 
   constructor() {
+    this.seoMeta.updatePageMeta({
+      title: 'Administrácia dopytov a objednávok — zadrzanyvodicak.sk',
+      description: 'Interná správa dopytov na odborníkov a objednávok Kompletného servisu.',
+      canonicalPath: '/admin',
+      robots: 'noindex, nofollow',
+    });
+
     if (this.isBrowser) {
       effect(() => {
         const isAdmin = this.firebase.isAdmin();
         this.detachSubscriptions();
         if (isAdmin) {
+          this.recordsLoading.set(true);
           this.unsubInquiries = this.firebase.subscribeAllInquiriesAdmin((items) => {
             this.inquiries.set(items);
+            this.recordsLoading.set(false);
           });
           this.unsubOrders = this.firebase.subscribeAllServiceOrdersAdmin((items) => {
             this.orders.set(items);
+            this.recordsLoading.set(false);
           });
         } else {
+          this.recordsLoading.set(false);
           this.inquiries.set([]);
           this.orders.set([]);
         }

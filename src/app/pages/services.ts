@@ -4,11 +4,13 @@ import { Router } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
 import { CaseState } from '../core/case-state';
 import { SLOVAK_REGIONS, SlovakRegion } from '../core/legal-data';
+import { SeoMeta } from '../core/seo-meta';
+import { LoadingSpinner } from '../shared/loading-spinner';
 
 @Component({
   selector: 'app-services',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ReactiveFormsModule, MatIconModule],
+  imports: [ReactiveFormsModule, MatIconModule, LoadingSpinner],
   template: `
     <div class="screen-dvh mx-auto max-w-[1200px] px-4 py-6 sm:px-6 sm:py-10 lg:py-12">
       <!-- Page Header -->
@@ -326,8 +328,16 @@ import { SLOVAK_REGIONS, SlovakRegion } from '../core/legal-data';
                     [disabled]="caseState.firebase.authLoading()"
                     class="inline-flex w-fit items-center gap-1.5 rounded-md border border-[#0F1D36]/20 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-[#0F1D36] transition-colors hover:bg-stone-100 disabled:opacity-60"
                   >
-                    <mat-icon class="text-[14px]">login</mat-icon>
-                    <span>Prihlásiť sa cez Google pre cloudové odoslanie</span>
+                    @if (caseState.firebase.authLoading()) {
+                      <app-loading-spinner
+                        variant="inline"
+                        size="sm"
+                        label="Prihlasujem cez Google..."
+                      />
+                    } @else {
+                      <mat-icon class="text-[14px]">login</mat-icon>
+                      <span>Prihlásiť sa cez Google pre cloudové odoslanie</span>
+                    }
                   </button>
                 </div>
               }
@@ -349,11 +359,22 @@ import { SLOVAK_REGIONS, SlovakRegion } from '../core/legal-data';
 export class ServicesPage {
   readonly caseState = inject(CaseState);
   private readonly router = inject(Router);
+  private readonly seoMeta = inject(SeoMeta);
   readonly regions = SLOVAK_REGIONS;
 
   readonly selectedPackageId = signal<'basic_49' | 'complete_99'>('complete_99');
   readonly addAppealLawyerReview = signal<boolean>(false);
   readonly errorMsg = signal<string | null>(null);
+
+  constructor() {
+    this.seoMeta.updatePageMeta({
+      title: 'Kompletný servis pre vodičov (49–99 €) — zadrzanyvodicak.sk',
+      description:
+        'Asistovaná koordinácia prípadu po zadržaní vodičského preukazu: harmonogram lehôt, príprava žiadostí, rezervácia psychotestov a prepojenie s advokátom.',
+      canonicalPath: '/sluzby',
+      ogImagePath: '/banners/og-zadrzanyvodicak.png',
+    });
+  }
 
   readonly selectedPackageName = computed(() =>
     this.selectedPackageId() === 'complete_99'

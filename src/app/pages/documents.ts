@@ -11,6 +11,7 @@ import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { Router } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
 import { CaseState } from '../core/case-state';
+import { SeoMeta } from '../core/seo-meta';
 import {
   DOCUMENT_TEMPLATES,
   DocumentTemplateId,
@@ -353,7 +354,16 @@ import {
           <div class="print-only-sheet rounded-xl border border-[#E5E0D5] bg-white p-5 shadow-sm sm:p-8 lg:p-12 break-words">
             <!-- Top Metadata Bar (No-print) -->
             <div class="no-print mb-6 flex flex-wrap items-center justify-between gap-2 border-b border-[#E5E0D5] pb-4 text-xs text-slate-500">
-              <span>Živý náhľad úradného podania (formát A4)</span>
+              <div class="inline-flex items-center gap-2">
+                <img
+                  src="/brand/logo-mark.svg"
+                  alt=""
+                  width="20"
+                  height="20"
+                  class="h-5 w-5 rounded-full shrink-0"
+                />
+                <span class="font-medium text-[#0F1D36]">Živý náhľad úradného podania (formát A4)</span>
+              </div>
               <span class="font-mono-tabular">{{ activeTemplate().legalBasis }}</span>
             </div>
 
@@ -439,6 +449,7 @@ import {
 export class DocumentsPage {
   readonly caseState = inject(CaseState);
   private readonly router = inject(Router);
+  private readonly seoMeta = inject(SeoMeta);
   private readonly platformId = inject(PLATFORM_ID);
   private readonly isBrowser = isPlatformBrowser(this.platformId);
 
@@ -512,6 +523,14 @@ export class DocumentsPage {
       this.syncFormSignal();
       this.caseState.editingDocument.set(null);
     }
+
+    this.seoMeta.updatePageMeta({
+      title: 'Generátor žiadostí a odvolaní do PDF (9–19 €) — zadrzanyvodicak.sk',
+      description:
+        'Vytvorte si formálne správnu žiadosť o vrátenie vodičského preukazu (§ 70, § 71), žiadosť o upustenie po polovici zákazu (§ 14) alebo odvolanie s exportom do PDF.',
+      canonicalPath: '/dokumenty',
+      ogImagePath: '/banners/og-zadrzanyvodicak.png',
+    });
   }
 
   readonly renderedDocumentBody = computed(() => {

@@ -3,6 +3,8 @@ import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { ActivatedRoute } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
 import { CaseState } from '../core/case-state';
+import { SeoMeta } from '../core/seo-meta';
+import { LoadingSpinner } from '../shared/loading-spinner';
 import {
   SLOVAK_REGIONS,
   SlovakRegion,
@@ -14,7 +16,7 @@ import {
 @Component({
   selector: 'app-specialists',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ReactiveFormsModule, MatIconModule],
+  imports: [ReactiveFormsModule, MatIconModule, LoadingSpinner],
   template: `
     <div class="screen-dvh mx-auto max-w-[1200px] px-4 py-6 sm:px-6 sm:py-10 lg:py-12">
       <!-- Page Header -->
@@ -359,8 +361,16 @@ import {
                     [disabled]="caseState.firebase.authLoading()"
                     class="inline-flex w-fit items-center gap-1.5 rounded-md border border-[#0F1D36]/20 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-[#0F1D36] transition-colors hover:bg-stone-100 disabled:opacity-60"
                   >
-                    <mat-icon class="text-[14px]">login</mat-icon>
-                    <span>Prihlásiť sa cez Google pre cloudové odoslanie</span>
+                    @if (caseState.firebase.authLoading()) {
+                      <app-loading-spinner
+                        variant="inline"
+                        size="sm"
+                        label="Prihlasujem cez Google..."
+                      />
+                    } @else {
+                      <mat-icon class="text-[14px]">login</mat-icon>
+                      <span>Prihlásiť sa cez Google pre cloudové odoslanie</span>
+                    }
                   </button>
                 </div>
               }
@@ -382,6 +392,7 @@ import {
 export class SpecialistsPage {
   readonly caseState = inject(CaseState);
   private readonly route = inject(ActivatedRoute);
+  private readonly seoMeta = inject(SeoMeta);
   readonly regions = SLOVAK_REGIONS;
   readonly allSpecialists = SPECIALISTS_CATALOG;
 
@@ -395,6 +406,14 @@ export class SpecialistsPage {
   readonly lastSubmittedSpecialist = signal<string | null>(null);
 
   constructor() {
+    this.seoMeta.updatePageMeta({
+      title: 'Vyhľadávač odborníkov a Advokátsky matching — zadrzanyvodicak.sk',
+      description:
+        'Overení dopravní advokáti, akreditovaní dopravní psychológovia, posudkoví lekári a autoškoly vo všetkých 8 krajoch SR. Kvalifikovaný matching do 48 hodín.',
+      canonicalPath: '/odbornici',
+      ogImagePath: '/banners/og-zadrzanyvodicak.png',
+    });
+
     const param = this.route.snapshot.queryParamMap.get('kategoria');
     if (
       param === 'advokat' ||

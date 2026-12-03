@@ -3,6 +3,7 @@ import { Router, RouterLink } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
 import { CaseState } from '../core/case-state';
 import { RetentionReason } from '../core/legal-data';
+import { SeoMeta } from '../core/seo-meta';
 
 @Component({
   selector: 'app-home',
@@ -466,6 +467,17 @@ import { RetentionReason } from '../core/legal-data';
 export class HomePage {
   readonly caseState = inject(CaseState);
   private readonly router = inject(Router);
+  private readonly seoMeta = inject(SeoMeta);
+
+  constructor() {
+    this.seoMeta.updatePageMeta({
+      title: 'zadrzanyvodicak.sk — Digitálna platforma pre vodičov po zadržaní VP',
+      description:
+        'Nezávislá slovenská platforma po zadržaní vodičáku: kalkulačka lehôt a pokút (§ 70, § 71, § 289 TZ), generátor podaní do PDF, advokáti, psychológovia a Môj prípad.',
+      canonicalPath: '/',
+      ogImagePath: '/banners/og-zadrzanyvodicak.png',
+    });
+  }
 
   quickStartScenario(reason: RetentionReason, alcoholPermille: number): void {
     const current = this.caseState.activeInput();

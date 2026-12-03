@@ -12,6 +12,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { CaseState } from '../core/case-state';
 import { PwaService } from '../core/pwa.service';
 import { SavedDocument } from '../core/legal-data';
+import { SeoMeta } from '../core/seo-meta';
 import { LoadingSpinner } from '../shared/loading-spinner';
 
 @Component({
@@ -588,8 +589,19 @@ export class MyCasePage {
   readonly caseState = inject(CaseState);
   readonly pwa = inject(PwaService);
   private readonly router = inject(Router);
+  private readonly seoMeta = inject(SeoMeta);
   private readonly platformId = inject(PLATFORM_ID);
   private readonly isBrowser = isPlatformBrowser(this.platformId);
+
+  constructor() {
+    this.seoMeta.updatePageMeta({
+      title: 'Môj prípad — Časová os, dokumenty a pripomienky — zadrzanyvodicak.sk',
+      description:
+        'Osobná časová os po zadržaní vodičského preukazu, uložené žiadosti do PDF, pripomienky lehôt a synchronizácia s Firebase Firestore.',
+      canonicalPath: '/moj-pripad',
+      ogImagePath: '/banners/og-zadrzanyvodicak.png',
+    });
+  }
 
   readonly confirmingClear = signal<boolean>(false);
   readonly showImportPanel = signal<boolean>(false);

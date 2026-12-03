@@ -4,12 +4,13 @@ import { MatIconModule } from '@angular/material/icon';
 import { CaseState } from './core/case-state';
 import { LoadingState } from './core/loading-state';
 import { PwaService } from './core/pwa.service';
+import { AppFooter } from './shared/footer';
 import { LoadingSpinner } from './shared/loading-spinner';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-root',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, MatIconModule, LoadingSpinner],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, MatIconModule, LoadingSpinner, AppFooter],
   templateUrl: './app.html',
   styleUrl: './app.css',
 })

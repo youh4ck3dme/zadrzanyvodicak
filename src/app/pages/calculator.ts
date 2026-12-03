@@ -3,6 +3,7 @@ import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { Router, RouterLink } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
 import { CaseState } from '../core/case-state';
+import { SeoMeta } from '../core/seo-meta';
 import {
   AlcoholUnit,
   CalculationInput,
@@ -521,7 +522,18 @@ import {
 export class CalculatorPage {
   readonly caseState = inject(CaseState);
   private readonly router = inject(Router);
+  private readonly seoMeta = inject(SeoMeta);
   readonly regions = SLOVAK_REGIONS;
+
+  constructor() {
+    this.seoMeta.updatePageMeta({
+      title: 'Kalkulačka vrátenia vodičáku, lehôt a nákladov — zadrzanyvodicak.sk',
+      description:
+        'Bezplatná kalkulačka lehôt a sankcií po zadržaní vodičského preukazu (§ 70, § 71 zákona č. 8/2009 Z. z., § 289 TZ). Výpočet polovice zákazu a povinných vyšetrení.',
+      canonicalPath: '/kalkulacka',
+      ogImagePath: '/banners/og-zadrzanyvodicak.png',
+    });
+  }
 
   readonly calcForm = new FormGroup({
     reason: new FormControl<RetentionReason>(this.caseState.activeInput().reason, {
