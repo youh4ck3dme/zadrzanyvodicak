@@ -34,8 +34,13 @@ service cloud.firestore {
       return isVerifiedUser() && request.auth.uid == userId;
     }
 
+    function hasAdminClaim() {
+      return isVerifiedUser() && request.auth.token.admin == true;
+    }
+
     function isBootstrappedAdmin() {
-      return isVerifiedUser() && request.auth.token.email == 'erikbabcan@gmail.com';
+      return isVerifiedUser()
+        && (request.auth.token.email == 'erikbabcan@gmail.com' || hasAdminClaim());
     }
 
     function isAdmin() {
