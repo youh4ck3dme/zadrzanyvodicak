@@ -42,7 +42,7 @@ import { LoadingSpinner } from '../shared/loading-spinner';
         <div class="absolute inset-0 bg-gradient-to-r from-[#0F1D36]/92 via-[#0F1D36]/60 to-transparent"></div>
         <div class="absolute inset-0 flex flex-col justify-end sm:justify-center p-5 sm:p-7 max-w-2xl">
           <div class="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-amber-400">
-            <img src="/brand/logo-mark.svg" alt="" width="20" height="20" class="h-5 w-5 rounded-full" />
+            <img src="/brand/logo-mark.svg" alt="Logo zadrzanyvodicak.sk" width="20" height="20" class="h-5 w-5 rounded-full" />
             <span>Kompletný servis zadrzanyvodicak.sk</span>
           </div>
           <p class="mt-1.5 font-serif-editorial text-lg sm:text-2xl font-semibold text-white">

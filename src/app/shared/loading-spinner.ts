@@ -36,7 +36,7 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
             </svg>
             <img
               src="/brand/logo-mark.svg"
-              alt=""
+              alt="Logo zadrzanyvodicak.sk"
               width="44"
               height="44"
               class="absolute h-11 w-11 rounded-full"
@@ -74,7 +74,7 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
           </svg>
           <img
             src="/brand/logo-mark.svg"
-            alt=""
+            alt="Logo zadrzanyvodicak.sk"
             width="38"
             height="38"
             class="absolute h-9.5 w-9.5 rounded-full"
@@ -120,7 +120,7 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
           @if (size() !== 'sm') {
             <img
               [src]="tone() === 'light' ? '/brand/logo-mark-light.svg' : '/brand/logo-mark.svg'"
-              alt=""
+              alt="Logo zadrzanyvodicak.sk"
               class="absolute rounded-full"
               [class]="size() === 'lg' ? 'h-6.5 w-6.5' : 'h-3.5 w-3.5'"
             />

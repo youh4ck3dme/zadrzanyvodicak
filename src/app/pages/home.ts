@@ -50,6 +50,13 @@ import { SeoMeta } from '../core/seo-meta';
                   <mat-icon class="text-[20px] shrink-0">folder_special</mat-icon>
                   <span>Otvoriť Môj prípad ({{ caseState.timeline().length }} krokov)</span>
                 </a>
+                <a
+                  routerLink="/navody"
+                  class="inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-lg border border-[#B45309]/40 bg-white px-5 py-3.5 text-sm font-semibold text-[#B45309] transition-colors hover:bg-[#B45309]/5"
+                >
+                  <mat-icon class="text-[20px] shrink-0">route</mat-icon>
+                  <span>Návod krok za krokom</span>
+                </a>
               </div>
             </div>
 
@@ -182,7 +189,7 @@ import { SeoMeta } from '../core/seo-meta';
               <div class="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-amber-400">
                 <img
                   src="/brand/logo-mark.svg"
-                  alt=""
+                  alt="Logo zadrzanyvodicak.sk"
                   width="22"
                   height="22"
                   class="h-5.5 w-5.5 rounded-full"

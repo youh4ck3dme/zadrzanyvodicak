@@ -11,8 +11,8 @@ import { Router, RouterLink } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
 import { CaseState } from '../core/case-state';
 import { PwaService } from '../core/pwa.service';
-import { SavedDocument } from '../core/legal-data';
 import { SeoMeta } from '../core/seo-meta';
+import { SavedDocument } from '../core/legal-data';
 import { LoadingSpinner } from '../shared/loading-spinner';
 
 @Component({
@@ -592,6 +592,7 @@ export class MyCasePage {
   private readonly seoMeta = inject(SeoMeta);
   private readonly platformId = inject(PLATFORM_ID);
   private readonly isBrowser = isPlatformBrowser(this.platformId);
+
 
   constructor() {
     this.seoMeta.updatePageMeta({

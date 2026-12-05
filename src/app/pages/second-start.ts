@@ -115,7 +115,7 @@ const SOCIAL_BANNERS_GALLERY: readonly DownloadableBannerAsset[] = [
         <div class="absolute inset-x-0 bottom-0 flex flex-col justify-between gap-4 p-5 sm:flex-row sm:items-end sm:p-7">
           <div class="max-w-2xl">
             <div class="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-amber-400">
-              <img src="/brand/logo-mark.svg" alt="" width="22" height="22" class="h-5.5 w-5.5 rounded-full" />
+              <img src="/brand/logo-mark.svg" alt="Logo zadrzanyvodicak.sk" width="22" height="22" class="h-5.5 w-5.5 rounded-full" />
               <span>Verejnoprospešná iniciatíva · Bez recidívy</span>
             </div>
             <h2 class="mt-1.5 font-serif-editorial text-xl font-semibold text-white sm:text-2xl">

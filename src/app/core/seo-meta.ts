@@ -12,7 +12,7 @@ export interface SeoPageConfig {
 }
 
 const JSON_LD_SCRIPT_ID = 'zadrzanyvodicak-jsonld';
-const DEFAULT_SITE_URL = 'https://zadrzanyvodicak.sk';
+const DEFAULT_SITE_URL = 'https://zadrzanyvodicak.vorkei.com';
 const DEFAULT_OG_IMAGE = '/banners/og-zadrzanyvodicak.png';
 
 @Injectable({

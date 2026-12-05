@@ -8,6 +8,7 @@ import express from 'express';
 import {join} from 'node:path';
 
 import { SEO_GUIDE_SLUGS } from './app/core/seo-content';
+import { GENERATED_GUIDES } from './app/core/generated-guides';
 
 const browserDistFolder = join(import.meta.dirname, '../browser');
 
@@ -25,6 +26,7 @@ const STATIC_SITEMAP_PATHS = [
   '/poradna',
   '/riesenia',
   '/moj-pripad',
+  '/navody',
 ];
 
 app.get('/sitemap.xml', (req, res) => {
@@ -32,6 +34,7 @@ app.get('/sitemap.xml', (req, res) => {
   const urls = [
     ...STATIC_SITEMAP_PATHS,
     ...SEO_GUIDE_SLUGS.map((slug) => `/poradna/${slug}`),
+    ...GENERATED_GUIDES.map((g) => `/navody/${g.slug}`),
   ];
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
