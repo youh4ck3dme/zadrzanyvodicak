@@ -362,15 +362,6 @@ export class ServicesPage {
   private readonly seoMeta = inject(SeoMeta);
   readonly regions = SLOVAK_REGIONS;
 
-  constructor() {
-    this.seoMeta.updatePageMeta({
-      title: 'Kompletný servis pre vodičov (49–99 €) — zadrzanyvodicak.sk',
-      description:
-        'Asistovaná koordinácia prípadu po zadržaní vodičáku: príprava podkladov, sledovanie lehôt, rezervácia psychotestov a kompletný servis za pevnú cenu.',
-      canonicalPath: '/sluzby',
-    });
-  }
-
   readonly selectedPackageId = signal<'basic_49' | 'complete_99'>('complete_99');
   readonly addAppealLawyerReview = signal<boolean>(false);
   readonly errorMsg = signal<string | null>(null);

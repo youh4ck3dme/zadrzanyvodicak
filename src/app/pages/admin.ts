@@ -467,7 +467,6 @@ export class AdminPage {
   private readonly destroyRef = inject(DestroyRef);
   private readonly platformId = inject(PLATFORM_ID);
   private readonly isBrowser = isPlatformBrowser(this.platformId);
-  private readonly seoMeta = inject(SeoMeta);
 
   readonly regions = SLOVAK_REGIONS;
   readonly inquiryStatuses = INQUIRY_STATUS_OPTIONS;

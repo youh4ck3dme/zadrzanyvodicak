@@ -13,7 +13,6 @@ import { CaseState } from '../core/case-state';
 import { PwaService } from '../core/pwa.service';
 import { SeoMeta } from '../core/seo-meta';
 import { SavedDocument } from '../core/legal-data';
-import { SeoMeta } from '../core/seo-meta';
 import { LoadingSpinner } from '../shared/loading-spinner';
 
 @Component({
@@ -593,16 +592,7 @@ export class MyCasePage {
   private readonly seoMeta = inject(SeoMeta);
   private readonly platformId = inject(PLATFORM_ID);
   private readonly isBrowser = isPlatformBrowser(this.platformId);
-  private readonly seoMeta = inject(SeoMeta);
 
-  constructor() {
-    this.seoMeta.updatePageMeta({
-      title: 'Môj prípad — časová os, dokumenty a pripomienky — zadrzanyvodicak.sk',
-      description:
-        'Súkromná aplikácia Môj prípad: časová os zadržania vodičského preukazu, uložené dokumenty a pripomienky — údaje zostávajú lokálne vo vašom prehliadači.',
-      canonicalPath: '/moj-pripad',
-    });
-  }
 
   constructor() {
     this.seoMeta.updatePageMeta({

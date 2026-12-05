@@ -452,7 +452,6 @@ export class DocumentsPage {
   private readonly seoMeta = inject(SeoMeta);
   private readonly platformId = inject(PLATFORM_ID);
   private readonly isBrowser = isPlatformBrowser(this.platformId);
-  private readonly seoMeta = inject(SeoMeta);
 
   readonly templates = DOCUMENT_TEMPLATES;
   readonly selectedTemplateId = signal<DocumentTemplateId>(
