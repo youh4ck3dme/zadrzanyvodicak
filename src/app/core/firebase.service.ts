@@ -1,6 +1,7 @@
 import { computed, inject, Injectable, PLATFORM_ID, signal } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { FirebaseApp, getApps, initializeApp } from 'firebase/app';
+import { initializeAppCheck, ReCaptchaV3Provider } from 'firebase/app-check';
 import {
   Auth,
   getAuth,
@@ -102,6 +103,17 @@ export class FirebaseService {
       this.app = getApps().length > 0 ? getApps()[0] : initializeApp(firebaseConfig);
       this.db = getFirestore(this.app, firebaseConfig.firestoreDatabaseId);
       this.auth = getAuth(this.app);
+
+      if (firebaseConfig.recaptchaSiteKey) {
+        try {
+          initializeAppCheck(this.app, {
+            provider: new ReCaptchaV3Provider(firebaseConfig.recaptchaSiteKey),
+            isTokenAutoRefreshEnabled: true,
+          });
+        } catch (error) {
+          console.warn('Firebase App Check initialization failed.', error);
+        }
+      }
 
       onAuthStateChanged(this.auth, (user) => {
         this.currentUser.set(user);

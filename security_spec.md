@@ -6,10 +6,11 @@
 2. **Verified Identity**: All mutations require an authenticated user with `request.auth.token.email_verified == true`.
 3. **PII Isolation (`/users/{userId}` and `/users/{userId}/documents/{docId}`)**: Sensitive driver case data and generated legal filings are readable and writable strictly by the owner (`request.auth.uid == userId`). Non-owners cannot read or list user profiles or legal documents.
 4. **Master Gate**: Documents in `/users/{userId}/documents/{docId}` require the parent `/users/{userId}` document to exist on create/update/delete, and `uid` inside the payload must match both `userId` and `request.auth.uid`.
-5. **Anti-Privilege Escalation**: Users may only create `/users/{userId}` with `role == 'driver'` and can never mutate `role` or `uid`. Admin access is strictly verified via `request.auth.token.email == 'erikbabcan@gmail.com' && request.auth.token.email_verified == true` (or trusted `/admins/{uid}` document).
+5. **Anti-Privilege Escalation**: Users may only create `/users/{userId}` with `role == 'driver'` and can never mutate `role` or `uid`. Admin access is strictly verified via `request.auth.token.email == 'erikbabcan@gmail.com' && request.auth.token.email_verified == true` , an `admin: true` custom claim on a verified token, or a trusted `/admins/{uid}` document. The custom claim is the only admin signal available inside `list` rules (`get()`/`exists()` calls are not permitted there).
 6. **Temporal & Immutability Integrity**: `createdAt` must equal `request.time` on create and remain immutable on update. `updatedAt` must equal `request.time` on create and update. `uid` and `id` are immutable.
-7. **Secure List Queries**: `allow list` on `/inquiries` and `/serviceOrders` explicitly enforces `resource.data.uid == request.auth.uid || isAdmin()` without calling `get()` inside `list`.
+7. **Secure List Queries**: `allow list` on `/inquiries` and `/serviceOrders` explicitly enforces `resource.data.uid == request.auth.uid || isBootstrappedAdmin()` (bootstrapped admin email or an `admin: true` custom claim) without calling `get()` or `exists()` inside `list`.
 8. **Terminal State Locking**: Once an inquiry reaches `'Vybavený'` or a service order reaches `'Dokončená'`, non-admin updates are denied (only `isAdmin()` may transition inquiry/order statuses).
+9. **App Check (planned enforcement)**: The client initializes Firebase App Check (reCAPTCHA v3) whenever `recaptchaSiteKey` is set in `firebase-applet-config.json`; enforcement for Firestore and Auth is enabled in the Firebase Console to mitigate scripted abuse of the public Firebase web configuration.
 
 ## 2. The "Dirty Dozen" Attack Payloads (Must All Return PERMISSION_DENIED)
 

@@ -47,12 +47,21 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Network-first for HTML page navigations with offline shell fallback
+  // Network-first for HTML page navigations with offline shell fallback.
+  // Private pages (/admin, /moj-pripad) are never written to the cache.
+  const isPrivatePage =
+    url.pathname === '/admin' || url.pathname.startsWith('/moj-pripad');
+
   if (request.mode === 'navigate') {
     event.respondWith(
       fetch(request)
         .then((response) => {
-          if (response && response.ok && response.type === 'basic') {
+          if (
+            response &&
+            response.ok &&
+            response.type === 'basic' &&
+            !isPrivatePage
+          ) {
             const copy = response.clone();
             caches.open(CACHE_NAME).then((cache) => cache.put(request, copy)).catch(() => undefined);
           }
