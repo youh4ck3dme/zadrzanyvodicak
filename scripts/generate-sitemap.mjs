@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const siteUrl = 'https://zadrzanyvodicak.sk';
+const siteUrl = 'https://zadrzanyvodicak.vorkei.com';
 
 const urls = [
   { loc: '/', changefreq: 'weekly' },

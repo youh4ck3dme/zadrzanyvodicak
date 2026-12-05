@@ -84,10 +84,10 @@
       "has": [
         {
           "type": "host",
-          "value": "zadrzanyvodicak.vorkei.com"
+          "value": "zadrzanyvodicak.sk"
         }
       ],
-      "destination": "https://zadrzanyvodicak.sk/:path*",
+      "destination": "https://zadrzanyvodicak.vorkei.com/:path*",
       "permanent": true
     },
     {
@@ -98,7 +98,18 @@
           "value": "www.zadrzanyvodicak.sk"
         }
       ],
-      "destination": "https://zadrzanyvodicak.sk/:path*",
+      "destination": "https://zadrzanyvodicak.vorkei.com/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "www.zadrzanyvodicak.vorkei.com"
+        }
+      ],
+      "destination": "https://zadrzanyvodicak.vorkei.com/:path*",
       "permanent": true
     }
   ]

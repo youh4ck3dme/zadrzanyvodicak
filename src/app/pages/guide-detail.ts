@@ -216,6 +216,7 @@ export class GuideDetailPage {
       this.seoMeta.updatePageMeta({
         title: `${a.title} — zadrzanyvodicak.sk`,
         description: a.metaDescription,
+        canonicalPath: `/poradna/${a.slug}`,
         jsonLd: {
           '@context': 'https://schema.org',
           '@type': 'FAQPage',
