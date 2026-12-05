@@ -1,4 +1,4 @@
-import { writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
@@ -26,7 +26,16 @@ const urls = [
   { loc: '/poradna/zostatkovy-alkohol-rano-po-oslave', changefreq: 'monthly' },
 ];
 
-const lastmod = new Date().toISOString().slice(0, 10);
+const today = new Date().toISOString().slice(0, 10);
+
+const guidesJsonPath = join(root, 'src', 'assets', 'generated', 'guides.json');
+if (existsSync(guidesJsonPath)) {
+  for (const g of JSON.parse(readFileSync(guidesJsonPath, 'utf8'))) {
+    if (g.slug) {
+      urls.push({ loc: `/navody/${g.slug}`, changefreq: 'monthly', lastmod: g.updatedAt || today });
+    }
+  }
+}
 
 const xml =
   '<?xml version="1.0" encoding="UTF-8"?>\n' +
@@ -34,10 +43,10 @@ const xml =
   urls
     .map(
       (u) =>
-        `  <url>\n    <loc>${siteUrl}${u.loc}</loc>\n    <lastmod>${lastmod}</lastmod>\n    <changefreq>${u.changefreq}</changefreq>\n  </url>`,
+        `  <url>\n    <loc>${siteUrl}${u.loc}</loc>\n    <lastmod>${u.lastmod || today}</lastmod>\n    <changefreq>${u.changefreq}</changefreq>\n  </url>`,
     )
     .join('\n') +
   '\n</urlset>\n';
 
 writeFileSync(join(root, 'public', 'sitemap.xml'), xml, 'utf8');
-console.log(`sitemap.xml regenerated with lastmod=${lastmod} (${urls.length} URLs)`);
+console.log(`sitemap.xml regenerated with lastmod=${today} (${urls.length} URLs)`);

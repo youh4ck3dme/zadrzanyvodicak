@@ -38,6 +38,16 @@ export const routes: Routes = [
     title: 'Kalkulačka odbúravania alkoholu (zostatkový alkohol) — zadrzanyvodicak.sk',
   },
   {
+    path: 'navody',
+    loadComponent: () => import('./pages/navody').then((m) => m.NavodyPage),
+    title: 'Interaktívne návody krok za krokom — zadrzanyvodicak.sk',
+  },
+  {
+    path: 'navody/:slug',
+    loadComponent: () => import('./pages/navod-detail').then((m) => m.NavodDetailPage),
+    title: 'Návod krok za krokom — zadrzanyvodicak.sk',
+  },
+  {
     path: 'poradna',
     loadComponent: () => import('./pages/guides').then((m) => m.GuidesPage),
     title: 'SEO poradňa a sprievodcovia po zadržaní vodičáku — zadrzanyvodicak.sk',
