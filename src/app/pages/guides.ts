@@ -221,6 +221,7 @@ export class GuidesPage {
       title: 'SEO poradňa a sprievodcovia po zadržaní vodičáku — zadrzanyvodicak.sk',
       description:
         'Kompletná slovenská poradňa k zadržaniu vodičského preukazu: alkohol pod aj nad 1 promile (§ 289 TZ), bloková pokuta § 71, vrátenie po polovici zákazu, psychotesty a exekúcia.',
+      canonicalPath: '/poradna',
     });
   }
 

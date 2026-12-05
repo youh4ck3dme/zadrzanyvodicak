@@ -20,7 +20,20 @@ if (existsSync(dist)) {
     ? JSON.parse(readFileSync(guidesJsonPath, 'utf8')).map((g) => g.slug)
     : [];
 
-  const pages = ['/', '/kalkulacka', '/navody', '/poradna', ...navodySlugs.map((s) => `/navody/${s}`)];
+  const pages = [
+    '/',
+    '/kalkulacka',
+    '/alkohol-kalkulacka',
+    '/dokumenty',
+    '/odbornici',
+    '/sluzby',
+    '/druhy-start',
+    '/navody',
+    '/poradna',
+    '/riesenia',
+    '/moj-pripad',
+    ...navodySlugs.map((s) => `/navody/${s}`),
+  ];
   for (const p of pages) {
     const file = join(dist, p, 'index.html');
     if (!existsSync(file)) {
@@ -29,12 +42,10 @@ if (existsSync(dist)) {
     }
     const html = readFileSync(file, 'utf8');
     const canonical = html.match(/rel="canonical" href="([^"]+)"/)?.[1] ?? '';
-    check(
-      `prerender ${p || '/'}: canonical na vorkei.com`,
-      canonical.startsWith(CANONICAL),
-      canonical,
-    );
+    check(`prerender ${p || '/'}: canonical na vorkei.com`, canonical.startsWith(CANONICAL), canonical);
     check(`prerender ${p || '/'}: žiadny .sk canonical`, !canonical.includes('zadrzanyvodicak.sk'));
+    const expected = p === '/' ? `${CANONICAL}/` : `${CANONICAL}${p}`;
+    check(`prerender ${p || '/'}: canonical smeruje na vlastnú URL`, canonical === expected, canonical);
   }
 
   const adminHtml = existsSync(join(dist, 'admin', 'index.html'))
