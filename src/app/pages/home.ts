@@ -182,7 +182,7 @@ import { SeoMeta } from '../core/seo-meta';
               <div class="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-amber-400">
                 <img
                   src="/brand/logo-mark.svg"
-                  alt=""
+                  alt="Logo zadrzanyvodicak.sk"
                   width="22"
                   height="22"
                   class="h-5.5 w-5.5 rounded-full"

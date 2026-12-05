@@ -42,7 +42,7 @@ import { LoadingSpinner } from '../shared/loading-spinner';
         <div class="absolute inset-0 bg-gradient-to-r from-[#0F1D36]/92 via-[#0F1D36]/60 to-transparent"></div>
         <div class="absolute inset-0 flex flex-col justify-end sm:justify-center p-5 sm:p-7 max-w-2xl">
           <div class="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-amber-400">
-            <img src="/brand/logo-mark.svg" alt="" width="20" height="20" class="h-5 w-5 rounded-full" />
+            <img src="/brand/logo-mark.svg" alt="Logo zadrzanyvodicak.sk" width="20" height="20" class="h-5 w-5 rounded-full" />
             <span>Kompletný servis zadrzanyvodicak.sk</span>
           </div>
           <p class="mt-1.5 font-serif-editorial text-lg sm:text-2xl font-semibold text-white">
@@ -361,6 +361,15 @@ export class ServicesPage {
   private readonly router = inject(Router);
   private readonly seoMeta = inject(SeoMeta);
   readonly regions = SLOVAK_REGIONS;
+
+  constructor() {
+    this.seoMeta.updatePageMeta({
+      title: 'Kompletný servis pre vodičov (49–99 €) — zadrzanyvodicak.sk',
+      description:
+        'Asistovaná koordinácia prípadu po zadržaní vodičáku: príprava podkladov, sledovanie lehôt, rezervácia psychotestov a kompletný servis za pevnú cenu.',
+      canonicalPath: '/sluzby',
+    });
+  }
 
   readonly selectedPackageId = signal<'basic_49' | 'complete_99'>('complete_99');
   readonly addAppealLawyerReview = signal<boolean>(false);

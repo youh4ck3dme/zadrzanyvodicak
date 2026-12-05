@@ -452,6 +452,7 @@ export class DocumentsPage {
   private readonly seoMeta = inject(SeoMeta);
   private readonly platformId = inject(PLATFORM_ID);
   private readonly isBrowser = isPlatformBrowser(this.platformId);
+  private readonly seoMeta = inject(SeoMeta);
 
   readonly templates = DOCUMENT_TEMPLATES;
   readonly selectedTemplateId = signal<DocumentTemplateId>(
@@ -515,6 +516,12 @@ export class DocumentsPage {
   readonly formSignal = signal(this.docForm.getRawValue());
 
   constructor() {
+    this.seoMeta.updatePageMeta({
+      title: 'Generátor žiadostí a odvolaní do PDF (9–19 €) — zadrzanyvodicak.sk',
+      description:
+        'Generátor podaní a odvolaní v PDF po zadržaní vodičského preukazu s odbornou kontrolou, uložením do Môj prípad a exportom dokumentov.',
+      canonicalPath: '/dokumenty',
+    });
     const editing = this.caseState.editingDocument();
     if (editing) {
       this.selectedTemplateId.set(editing.templateId);
