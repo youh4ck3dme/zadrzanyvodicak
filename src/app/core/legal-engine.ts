@@ -1,4 +1,5 @@
 import { DIAGNOSTIC_CATEGORIES, DiagnosticCategory } from './categories';
+import { isValidDateOnly } from './legal-data';
 
 /** Fázy dôkazov — unknown ostáva unknown (nikdy sa nekonvertuje na false/negative). */
 export type EvidenceState = 'unknown' | 'not_done' | 'positive' | 'negative' | 'contradictory' | 'pending';
@@ -40,7 +41,7 @@ export interface LegalRule {
   consequence: string;
   authority: string;
   deadline?: { event: string; periodDays: number; basis: string };
-  reviewStatus: 'VERIFIED' | 'NEEDS_REVIEW';
+  reviewStatus: 'TEXT_VERIFIED' | 'INTERPRETATION_REVIEWED' | 'NEEDS_REVIEW' | 'SOURCE_UNVERIFIED';
 }
 
 /** Centrálny register právnych pravidiel — žiadne duplicity v UI. */
@@ -53,7 +54,7 @@ export const LEGAL_RULES: LegalRule[] = [
     trigger: 'Dôvodné podozrenie zo zákonom stanoveného konania pri vedení vozidla',
     consequence: 'Policajt zadrží vodičský preukaz na mieste (fyzické zadržanie ≠ odobratie oprávnenia)',
     authority: 'Policajný zbor',
-    reviewStatus: 'VERIFIED',
+    reviewStatus: 'TEXT_VERIFIED', // znenie lokalizované; výklad NEEDS_REVIEW
   },
   {
     id: 'ZR-70-7-ROZHODNUTIE-15DNI',
@@ -75,37 +76,37 @@ export const LEGAL_RULES: LegalRule[] = [
     consequence: 'Zadržanie VP; vrátenie bezodkladne po úhrade v 15-dňovej lehote a predložení dokladu',
     authority: 'ODI',
     deadline: { event: 'uloženie blokovej pokuty', periodDays: 15, basis: '§ 71 ods. 2' },
-    reviewStatus: 'VERIFIED',
+    reviewStatus: 'TEXT_VERIFIED', // znenie lokalizované; výklad NEEDS_REVIEW
   },
   {
     id: 'ZR-22-1E-ALKOHOL-V-ORGANIZME',
-    source: 'https://static.slov-lex.sk/static/SK/ZZ/1990/372/20261201.print.html', // časová verzia platná k 01.12.2026
+    source: 'https://static.slov-lex.sk/static/SK/ZZ/1990/372/20260901.print.html', // časová verzia platná k 01.12.2026
     section: '§ 22 ods. 1 písm. e) zákona č. 372/1990 Zb.',
     effectiveFrom: '1990-10-01',
     trigger: 'Alkohol zistený v organizme vodiča za zákonných podmienok',
     consequence: 'Priestupok — pokuta; žiadna automatická trestná kvalifikácia iba z čísla',
     authority: 'ODI',
-    reviewStatus: 'VERIFIED',
+    reviewStatus: 'TEXT_VERIFIED', // znenie lokalizované; výklad NEEDS_REVIEW
   },
   {
     id: 'ZR-22-1A-ODMIETNUTIE',
-    source: 'https://static.slov-lex.sk/static/SK/ZZ/1990/372/20261201.print.html', // časová verzia platná k 01.12.2026
+    source: 'https://static.slov-lex.sk/static/SK/ZZ/1990/372/20260901.print.html', // časová verzia platná k 01.12.2026
     section: '§ 22 ods. 1 písm. a) zákona č. 372/1990 Zb.',
     effectiveFrom: '1990-10-01',
     trigger: 'Odmietnutie vyšetrenia na alkohol/návykové látky',
     consequence: 'Priestupok — pokuta 300–1 300 €, zákaz činnosti 1–5 rokov; § 289 TZ iba ak sú naplnené jeho vlastné znaky',
     authority: 'ODI / súd podľa posúdenia',
-    reviewStatus: 'VERIFIED',
+    reviewStatus: 'TEXT_VERIFIED', // znenie lokalizované; výklad NEEDS_REVIEW
   },
   {
     id: 'ZR-289-TZ-OHROZENIE',
-    source: 'https://static.slov-lex.sk/static/SK/ZZ/2005/300/20261201.print.html', // časová verzia platná k 01.12.2026
+    source: 'https://static.slov-lex.sk/static/SK/ZZ/2005/300/20260818.print.html', // časová verzia platná k 01.12.2026
     section: '§ 289 TZ č. 300/2005 Z. z.',
     effectiveFrom: '2006-01-01',
     trigger: 'Preukázané ohrozenie pod vplyvom návykovej látky — nestačí sama prítomnosť látky ani pozitívny skríning',
     consequence: 'Trestné konanie — posudzuje sa individuálne, nikdy automaticky z čísla',
     authority: 'Prokuratúra / súd',
-    reviewStatus: 'VERIFIED',
+    reviewStatus: 'TEXT_VERIFIED', // znenie lokalizované; výklad NEEDS_REVIEW
   },
   {
     id: 'ZR-91-4-PSYCHIATER-30DNI',
@@ -227,7 +228,7 @@ export function assessCase(categoryId: string, evidence: EvidenceModel): LegalAs
     const evOk = evidence.blockFineRegimeApplicable === true
       && evidence.unpaidOnSpot === true
       && !!evidence.relevantEventDate
-      && !Number.isNaN(new Date(evidence.relevantEventDate!).getTime());
+      && isValidDateOnly(evidence.relevantEventDate);
     if (!evOk) missing.push('§ 71 evidence: potvrdenie režimu, nezaplatenie na mieste, relevantný dátum');
   }
 

@@ -624,13 +624,21 @@ export const PREVENTION_QUIZ_QUESTIONS: PreventionQuizQuestion[] = [
   },
 ];
 
+/** Striktný validator date-only YYYY-MM-DD (odmieta 2026-02-31, 2026-13-01, prázdne, timestampy; akceptuje 2024-02-29). */
+export function isValidDateOnly(value: string | undefined | null): value is string {
+  if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const [y, m, d] = value.split('-').map(Number);
+  if (m < 1 || m > 12 || d < 1 || d > 31) return false;
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  return dt.getUTCFullYear() === y && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d;
+}
+
 /** P0-1: zdieľaný predikát — režim § 71 je preukázaný iba so všetkými troma evidence poliami. */
 export function isBlockFineRegimeEstablished(input: CalculationInput): boolean {
   return (
     input.reason === 'unpaid_fine' &&
     input.blockFineRegimeApplicable === true &&
     input.unpaidOnSpot === true &&
-    !!input.relevantEventDate &&
-    !Number.isNaN(new Date(input.relevantEventDate).getTime())
+    isValidDateOnly(input.relevantEventDate)
   );
 }

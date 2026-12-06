@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { CaseState } from './case-state';
 import { CalculationInput } from './legal-data';
 import { assessCase } from './legal-engine';
+import { isValidDateOnly } from './legal-data';
 import { DIAGNOSTIC_CATEGORIES } from './categories';
 
 function base(reason: CalculationInput['reason'], extra: Partial<CalculationInput> = {}): CalculationInput {
@@ -173,5 +174,36 @@ describe('Targeted verification — § 71 timeline & PASS gate', () => {
     expect(assessCase('unpaid_fine', { blockFineRegimeApplicable: true, unpaidOnSpot: false }).status).toBe('NEEDS_MORE_INFORMATION');
     expect(assessCase('unpaid_fine', { blockFineRegimeApplicable: true, unpaidOnSpot: true, relevantEventDate: 'not-a-date' }).status).toBe('NEEDS_MORE_INFORMATION');
     expect(assessCase('unpaid_fine', { blockFineRegimeApplicable: true, unpaidOnSpot: true, relevantEventDate: '2026-12-01' }).status).toBe('PASS');
+  });
+});
+
+describe('Date integrity + timeline urgency (final)', () => {
+  it('isValidDateOnly: odmieta neplatné, akceptuje skokový deň', () => {
+    for (const bad of ['2026-02-31', '2026-13-01', '2026-00-01', '', '2026-12-01T10:00:00', '01.12.2026', '2026-12-1']) {
+      expect(isValidDateOnly(bad)).toBe(false);
+    }
+    expect(isValidDateOnly('2026-12-01')).toBe(true);
+    expect(isValidDateOnly('2024-02-29')).toBe(true);
+    expect(isValidDateOnly('2026-02-29')).toBe(false);
+  });
+
+  it('§ 71 neplatný dátum → žiadna lehota', () => {
+    const cs = TestBed.inject(CaseState);
+    const r = cs.evaluateCalculation(base('unpaid_fine', { blockFineRegimeApplicable: true, unpaidOnSpot: true, relevantEventDate: '2026-02-31' }));
+    expect(r.decisionDeadlineDate).toBeNull();
+  });
+
+  it('bežné zadržanie bez evidence → žiadny urgent krok s null dueDate', () => {
+    const cs = TestBed.inject(CaseState);
+    const r = cs.evaluateCalculation(base('serious_offense'));
+    for (const t of r.generatedTimeline) {
+      if (t.dueDate === null) expect(t.status).not.toBe('urgent');
+    }
+  });
+
+  it('engine statusy: žiadny VERIFIED, povolené len TEXT_VERIFIED/INTERPRETATION_REVIEWED/NEEDS_REVIEW/SOURCE_UNVERIFIED', async () => {
+    const { LEGAL_RULES } = await import('./legal-engine');
+    const allowed = ['TEXT_VERIFIED', 'INTERPRETATION_REVIEWED', 'NEEDS_REVIEW', 'SOURCE_UNVERIFIED'];
+    for (const r of LEGAL_RULES) expect(allowed).toContain(r.reviewStatus);
   });
 });

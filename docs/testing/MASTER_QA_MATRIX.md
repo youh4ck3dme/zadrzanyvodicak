@@ -2,7 +2,7 @@
 
 | Oblasť | Testy | Výsledok |
 |---|---|---|
-| Legal engine (11 kategórií, evidence stavy, fail-closed) | legal-engine.spec.ts (10) | PASS 72/72 celkovo (targeted: § 71 timeline gate, PASS gate, resetToDefault component test, 15-day audit) |
+| Legal engine (11 kategórií, evidence stavy, fail-closed) | legal-engine.spec.ts (10) | PASS 76/76 celkovo (final: striktný date validator, status semantics, timeline urgency, správne Slov-Lex verzie) |
 | DRUGS FIRST klasifikácia | drugs-first.spec.ts | PASS |
 | Regresia existujúcich dôvodov | drugs-first.spec.ts | PASS |
 | Blog / navody / seo-meta / routes | existujúce spec | PASS |

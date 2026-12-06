@@ -67,7 +67,7 @@ describe('Legal engine — fail-closed assessment', () => {
     for (const r of LEGAL_RULES) {
       expect(r.source).toContain('slov-lex.sk');
       expect(r.section).toContain('§');
-      expect(['VERIFIED', 'NEEDS_REVIEW']).toContain(r.reviewStatus);
+      expect(['TEXT_VERIFIED', 'INTERPRETATION_REVIEWED', 'NEEDS_REVIEW', 'SOURCE_UNVERIFIED']).toContain(r.reviewStatus);
     }
   });
 

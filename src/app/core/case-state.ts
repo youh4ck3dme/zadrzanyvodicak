@@ -767,7 +767,8 @@ export class CaseState {
       dueDate: decisionDeadlineDate,
       description:
         'O rozhodnutí o zadržaní rozhoduje príslušný orgán v zákonnej lehote; lehota na odvolanie plynie od doručenia rozhodnutia podľa príslušného predpisu.',
-      status: 'urgent',
+      // P1-2: urgent iba s konkrétnym preukázaným dátumom; inak neutrálny pending bez vymysleného termínu
+      status: decisionDeadlineDate ? 'urgent' : 'pending',
       actionLink: '/dokumenty',
       actionLabel: 'Pripraviť odvolanie / kontrolu',
     });
