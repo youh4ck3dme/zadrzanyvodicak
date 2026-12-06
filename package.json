@@ -14,7 +14,8 @@
     "verify:dist": "node scripts/verify-dist.mjs",
     "check": "npm run lint && npm run test:ci && npm run build && npm run verify && npm run verify:dist",
     "lint": "ng lint",
-    "serve:ssr:app": "node dist/app/server/server.mjs"
+    "serve:ssr:app": "node dist/app/server/server.mjs",
+    "verify:zoom": "node scripts/verify-zoom-lock.mjs"
   },
   "private": true,
   "dependencies": {
