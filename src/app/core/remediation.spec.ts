@@ -1,0 +1,65 @@
+import { TestBed } from '@angular/core/testing';
+import { CaseState } from './case-state';
+import { CalculationInput } from './legal-data';
+import { assessCase } from './legal-engine';
+import { DIAGNOSTIC_CATEGORIES } from './categories';
+
+function base(reason: CalculationInput['reason'], extra: Partial<CalculationInput> = {}): CalculationInput {
+  return {
+    reason, alcoholValue: 0, alcoholUnit: 'permille', retentionDate: '2026-12-01',
+    tempDrivingAllowed: true, imposedBanMonths: 0, repeatOffenseIn12Months: false,
+    region: 'Bratislavský kraj', ...extra,
+  };
+}
+
+describe('P0 remediation — regresia', () => {
+  let cs: CaseState;
+  beforeEach(() => {
+    TestBed.configureTestingModule({});
+    cs = TestBed.inject(CaseState);
+  });
+
+  it('žiadny default zákaz (žiadne 12/8/2 mesiace bez rozhodnutia)', () => {
+    for (const reason of ['drugs', 'alcohol', 'refusal', 'serious_offense', 'medical_psych', 'execution'] as const) {
+      const r = cs.evaluateCalculation(base(reason, reason === 'alcohol' ? { alcoholValue: 0.35 } : {}));
+      expect(r.estimatedBanMonths).toBe(0);
+    }
+  });
+
+  it('žiadny half-ban bez právoplatného rozhodnutia a začiatku sankcie', () => {
+    const r = cs.evaluateCalculation(base('serious_offense', { imposedBanMonths: 24 }));
+    expect(r.halfBanDate).toBeNull();
+    const r2 = cs.evaluateCalculation(base('serious_offense', { imposedBanMonths: 24, finalDecision: true, sanctionCommencedAt: '2026-12-01' }));
+    expect(r2.halfBanDate).not.toBeNull();
+  });
+
+  it('žiadna univerzálna 15-dňová lehota (iba § 71 bloková pokuta)', () => {
+    expect(cs.evaluateCalculation(base('serious_offense')).decisionDeadlineDate).toBeNull();
+    expect(cs.evaluateCalculation(base('unpaid_fine')).decisionDeadlineDate).not.toBeNull();
+  });
+
+  it('žiadna automatická klasifikácia alkoholu podľa čísla', () => {
+    const low = cs.evaluateCalculation(base('alcohol', { alcoholValue: 0.3 }));
+    const high = cs.evaluateCalculation(base('alcohol', { alcoholValue: 1.5 }));
+    expect(high.classification).not.toBe('trestny_cin');
+    expect(low.classification).not.toBe('trestny_cin');
+  });
+
+  it('11 kategórií = 11 unikátnych ID, výber zachová identitu', () => {
+    const ids = DIAGNOSTIC_CATEGORIES.map((c) => c.id);
+    expect(new Set(ids).size).toBe(11);
+    for (const id of ids) {
+      expect(assessCase(id, {}).categoryId).toBe(id);
+    }
+  });
+
+  it('rozporné dôkazy nie sú potlačené chýbajúcimi info (precedencia)', () => {
+    const r = assessCase('drugs', { screeningResult: 'positive', laboratoryResult: 'contradictory' });
+    expect(r.status).toBe('NEEDS_LAWYER_REVIEW');
+  });
+
+  it('fyzický preukaz ≠ oprávnenie (oddelené dimenzie)', () => {
+    const r = assessCase('unpaid_fine', { authorityDecision: 'final_decision' });
+    expect(r.dimensions.physicalLicenceStatus).not.toBe(r.dimensions.drivingEntitlementStatus);
+  });
+});

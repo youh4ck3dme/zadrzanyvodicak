@@ -101,10 +101,11 @@ export class CaseState {
 
   evaluateCalculation(input: CalculationInput): CalculationResult {
     const retentionDateObj = this.parseDate(input.retentionDate);
-    const decisionDeadlineDate = this.formatDateIso(this.addDays(retentionDateObj, 15));
-    const tempDrivingExpiryDate = input.tempDrivingAllowed
-      ? this.formatDateIso(this.addDays(retentionDateObj, 15))
-      : null;
+    // P0 deadline engine: žiadna univerzálna retentionDate+15. Lehota iba tam, kde ju zákon viaže
+    // (napr. § 71 ods. 2 pre blokovú pokutu). Dočasné povolenie nejde automaticky predpokladať.
+    const decisionDeadlineDate =
+      input.reason === 'unpaid_fine' ? this.formatDateIso(this.addDays(retentionDateObj, 15)) : null;
+    const tempDrivingExpiryDate = null;
 
     // Normalize alcohol to mg/l and permille (1 mg/l ≈ 2.083 permille, 0.48 mg/l ≈ 1.00 permille)
     const permille =
@@ -122,7 +123,8 @@ export class CaseState {
     let severityLevel: CalculationResult['severityLevel'] = 'medium';
     let fineRangeEur = '150 € – 800 €';
     let banRangeText = 'Zákaz činnosti do 3 rokov (zvyčajne 6 – 18 mesiacov)';
-    let estimatedBanMonths = input.imposedBanMonths > 0 ? input.imposedBanMonths : 12;
+    // P0: žiadny vymyslený default zákazu — iba reálne rozhodnutá sankcia
+    let estimatedBanMonths = input.imposedBanMonths > 0 ? input.imposedBanMonths : 0;
     let requiresPsychEvaluation = false;
     let requiresMedicalExam = false;
     let requiresExpertCounseling = false;
@@ -180,26 +182,9 @@ export class CaseState {
       recommendedDocumentId = 'appeal_retention_decision_70';
       summaryAdvice =
         'Odmietnutie dychovej skúšky alebo lekárskeho vyšetrenia sa posudzuje individuálne podľa okolností — nejde automaticky o trestný čin. Dôrazne odporúčame konzultáciu s dopravným advokátom. Informatívny výstup, nie právne rozhodnutie.';
-    } else if (input.reason === 'alcohol' && (mgl >= 0.48 || permille >= 1.0)) {
-      // Phase 1.1: žiadna automatická klasifikácia cez univerzálny 1 ‰ threshold
-      classification = 'administrativne_zadrzanie';
-      classificationTitle = `Potenciálne trestné konanie (§ 289 TZ) pri hodnote ${permille.toFixed(2)} ‰ / ${mgl.toFixed(2)} mg/l — nutné právne posúdenie`;
-      legalSection = '§ 289 TZ č. 300/2005 Z. z. (posudzuje sa ovplyvnenie, nie iba číselná hodnota) a § 70 zákona č. 8/2009 Z. z.';
-      severityLevel = 'high';
-      fineRangeEur = 'Závisí od posúdenia ovplyvnenia — nie iba od číselného prahu';
-      banRangeText = 'Závisí od právoplatného rozhodnutia — neodhadujeme';
-      estimatedBanMonths = input.imposedBanMonths > 0 ? input.imposedBanMonths : 0;
-      requiresPsychEvaluation = false;
-      requiresMedicalExam = false;
-      requiresExpertCounseling = false;
-      requiresDrivingSchoolRetest = false;
-      requiresLawyerReview = true;
-      recommendedDocumentId = 'appeal_retention_decision_70';
-      summaryAdvice =
-        'Hodnota nad 0,48 mg/l (cca 1,00 ‰) sama osebe nestanovuje trestný čin — rozhoduje preukázané ovplyvnenie podľa § 289 TZ. Nutné právne posúdenie a konzultácia s dopravným advokátom. Informatívny výstup, nie právne rozhodnutie.';
     } else if (input.reason === 'alcohol') {
       classification = 'priestupok';
-      classificationTitle = `Dopravný priestupok — alkohol pod trestnou hranicou (${permille.toFixed(2)} ‰ / ${mgl.toFixed(2)} mg/l)`;
+      classificationTitle = `Vedenie pod vplyvom alkoholu — právna kvalifikácia podľa posúdenia orgánu (${permille.toFixed(2)} ‰ / ${mgl.toFixed(2)} mg/l)`;
       legalSection = '§ 22 ods. 1 písm. e) zákona č. 372/1990 Zb. o priestupkoch';
       severityLevel = 'medium';
       fineRangeEur = '150 € – 800 € (v správnom konaní)';
@@ -222,7 +207,7 @@ export class CaseState {
       severityLevel = 'medium';
       fineRangeEur = '150 € – 800 € (pri dopravnej nehode až do 1 300 €)';
       banRangeText = 'Zákaz činnosti 6 mesiacov až 3 roky (pri nehode až 5 rokov)';
-      estimatedBanMonths = input.imposedBanMonths > 0 ? input.imposedBanMonths : 8;
+      estimatedBanMonths = input.imposedBanMonths > 0 ? input.imposedBanMonths : 0;
       requiresPsychEvaluation = input.repeatOffenseIn12Months;
       requiresMedicalExam = false;
       requiresExpertCounseling = input.repeatOffenseIn12Months;
@@ -238,7 +223,7 @@ export class CaseState {
       severityLevel = 'medium';
       fineRangeEur = 'Bez pokuty (administratívne konanie o spôsobilosti)';
       banRangeText = 'Zadržanie trvá do preukázania zdravotnej a psychickej spôsobilosti';
-      estimatedBanMonths = 2;
+      estimatedBanMonths = 0;
       requiresPsychEvaluation = true;
       requiresMedicalExam = true;
       requiresExpertCounseling = false;
@@ -255,7 +240,7 @@ export class CaseState {
       severityLevel = 'medium';
       fineRangeEur = 'Podľa výšky vymáhaného nedoplatku / výživného v exekúcii';
       banRangeText = 'Trvá do zrušenia exekučného príkazu súdnym exekútorom';
-      estimatedBanMonths = 3;
+      estimatedBanMonths = 0;
       requiresPsychEvaluation = false;
       requiresMedicalExam = false;
       requiresExpertCounseling = false;
@@ -706,7 +691,7 @@ export class CaseState {
   private buildTimeline(
     input: CalculationInput,
     retentionDateObj: Date,
-    decisionDeadlineDate: string,
+    decisionDeadlineDate: string | null,
     halfBanDate: string | null,
     estimatedBanMonths: number,
     requiresPsych: boolean,

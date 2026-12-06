@@ -4,6 +4,7 @@ import { Router, RouterLink } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
 import { CaseState } from '../core/case-state';
 import { DIAGNOSTIC_CATEGORIES } from '../core/categories';
+import { categoryById } from '../core/legal-engine';
 import { SeoMeta } from '../core/seo-meta';
 import {
   AlcoholUnit,
@@ -85,12 +86,12 @@ import {
               </label>
               <select
                 id="reason-select"
-                formControlName="reason"
+                formControlName="categoryId"
                 (change)="onFormChange()"
                 class="mt-1.5 w-full rounded-lg border border-[#E5E0D5] bg-[#FBF9F5] px-3.5 py-2.5 text-sm font-medium text-[#0F1D36] focus:border-[#0F1D36] focus:outline-none"
               >
                 @for (c of categories; track c.id) {
-                  <option [value]="c.reason">{{ c.order }}. {{ c.name }}</option>
+                  <option [value]="c.id">{{ c.order }}. {{ c.name }}</option>
                 }
               </select>
             </div>
@@ -546,6 +547,10 @@ export class CalculatorPage {
   }
 
   readonly calcForm = new FormGroup({
+    categoryId: new FormControl<string>(
+      DIAGNOSTIC_CATEGORIES.find((c) => c.reason === this.caseState.activeInput().reason)?.id ?? 'drugs',
+      { nonNullable: true }
+    ),
     reason: new FormControl<RetentionReason>(this.caseState.activeInput().reason, {
       nonNullable: true,
     }),
@@ -583,8 +588,11 @@ export class CalculatorPage {
 
   onFormChange(): void {
     const raw = this.calcForm.getRawValue();
+    // P0: identita kategórie ide cez categoryId; reason je iba legacy mapovanie
+    const category = categoryById(raw.categoryId);
     this.currentInput.set({
-      reason: raw.reason,
+      categoryId: raw.categoryId,
+      reason: (category?.reason as RetentionReason) ?? raw.reason,
       alcoholValue: Number(raw.alcoholValue) || 0,
       alcoholUnit: raw.alcoholUnit,
       retentionDate: raw.retentionDate,

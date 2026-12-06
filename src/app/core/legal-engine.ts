@@ -179,6 +179,11 @@ export function assessCase(categoryId: string, evidence: EvidenceModel): LegalAs
   }
 
   if (categoryId === 'drugs') {
+    // P0: pozitívny laboratórny výsledok bez preukázaného ovplyvnenia NESMIE sám osebe establishing impairment
+    if (evidence.laboratoryResult === 'positive' && !evidence.impairmentAssessed) {
+      warnings.push('Pozitívny laboratórny nález sám osebe nepreukazuje ovplyvnenie — chýba posúdenie ovplyvnenia');
+      if (status === 'PASS') status = 'NEEDS_LAWYER_REVIEW';
+    }
     if (!evidence.screeningResult || evidence.screeningResult === 'unknown') missing.push('Výsledok skríningového testu');
     if (!evidence.laboratoryResult || evidence.laboratoryResult === 'unknown' || evidence.laboratoryResult === 'pending') {
       missing.push('Potvrdzujúci laboratórny výsledok');
@@ -220,7 +225,9 @@ export function assessCase(categoryId: string, evidence: EvidenceModel): LegalAs
     if (!evidence.sanctionCommencedAt) missing.push('Dátum začiatku zákazu (nesmie sa odvodzovať od zadržania)');
   }
 
-  if (missing.length > 0) status = 'NEEDS_MORE_INFORMATION';
+  // P0 precedence: rozporné dôkazy > povinný právny review > chýbajúce info.
+  // PASS znamená iba „dôkazy postačujú na informatívny odhad“ — NIKDY nie právnu kvalifikáciu.
+  if (missing.length > 0 && status !== 'NEEDS_LAWYER_REVIEW') status = 'NEEDS_MORE_INFORMATION';
 
   const rules = LEGAL_RULES.filter((r) =>
     (categoryId === 'drugs' && ['ZR-70-1-ZADRZANIE', 'ZR-289-TZ-OHROZENIE', 'ZR-91-4-PSYCHIATER-30DNI'].includes(r.id)) ||

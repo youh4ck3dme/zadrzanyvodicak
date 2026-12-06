@@ -133,7 +133,7 @@ import { SeoMeta } from '../core/seo-meta';
                     >
                       <div>
                         <div class="text-sm font-semibold text-[#0F1D36]">Prekročenie rýchlosti, nehoda alebo spôsobilosť</div>
-                        <div class="text-xs text-slate-600">Rozhodnutie do 15 dní · Odvolanie · Upustenie po 1/2</div>
+                        <div class="text-xs text-slate-600">Rozhodnutie orgánu · Odvolanie · Upustenie po 1/2 (po rozhodnutí)</div>
                       </div>
                       <mat-icon class="text-slate-500">arrow_forward</mat-icon>
                     </button>
@@ -435,7 +435,7 @@ import { SeoMeta } from '../core/seo-meta';
                 Kalkulačka odbúravania alkoholu (zostatkový alkohol)
               </h3>
               <p class="mt-2 text-xs leading-relaxed text-slate-600">
-                Widmarkov model s hodinovým grafom poklesu na 0,00 ‰ a vyznačenou hranicou § 289 TZ (0,48 mg/l).
+                Widmarkov model s hodinovým grafom poklesu na 0,00 ‰. O trestnosti rozhoduje preukázané ovplyvnenie (§ 289 TZ), nie iba číselná hodnota.
               </p>
             </div>
             <div class="mt-4 pt-3 border-t border-[#E5E0D5] text-xs font-semibold text-[#0F1D36]">

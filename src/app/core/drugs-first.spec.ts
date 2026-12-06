@@ -42,7 +42,7 @@ describe('DRUGS FIRST — klasifikácia dôvodu "drugs"', () => {
     expect(alcoholLow.classification).toBe('priestupok');
     const alcoholHigh = caseState.evaluateCalculation({ ...baseInput('alcohol'), alcoholValue: 1.25 });
     expect(alcoholHigh.classification).not.toBe('trestny_cin'); // Phase 1.1: žiadna automatická klasifikácia cez 1 ‰
-    expect(alcoholHigh.summaryAdvice).toContain('právne posúdenie');
+    expect(alcoholHigh.classificationTitle).toContain('posúdenia orgánu');
     const refusal = caseState.evaluateCalculation(baseInput('refusal'));
     expect(refusal.classification).not.toBe('trestny_cin'); // Phase 1.1: odmietnutie nie je automaticky trestný čin
     const fine = caseState.evaluateCalculation(baseInput('unpaid_fine'));

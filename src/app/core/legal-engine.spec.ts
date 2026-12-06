@@ -20,7 +20,9 @@ describe('Legal engine — fail-closed assessment', () => {
 
   it('prítomnosť látky bez preukázaného ovplyvnenia → žiadna trestná zodpovednosť z prítomnosti', () => {
     const r = assessCase('drugs', { screeningResult: 'positive', laboratoryResult: 'positive', substanceGroup: 'THC' });
-    expect(r.status).toBe('PASS');
+    // P0: pozitívny lab bez posúdenia ovplyvnenia → LAWYER_REVIEW, nie PASS
+    expect(r.status).toBe('NEEDS_LAWYER_REVIEW');
+    expect(r.warnings.join(' ')).toContain('nepreukazuje ovplyvnenie');
     expect(r.applicableRules).toContain('ZR-289-TZ-OHROZENIE');
     expect(r.warnings.length + r.missing.length).toBeLessThan(5);
   });

@@ -39,6 +39,7 @@ export interface CalculationInput {
   proceedingType?: 'none' | 'administrative' | 'criminal' | 'pending';
   finalDecision?: boolean;
   sanctionCommencedAt?: string; // YYYY-MM-DD — začiatok sankcie podľa rozhodnutia
+  categoryId?: string; // P0: identita diagnostickej kategórie (11 kategórií)
 }
 
 export interface CostItem {
@@ -54,7 +55,7 @@ export interface TimelineStep {
   order: number;
   title: string;
   legalBasis: string;
-  dueDate: string; // YYYY-MM-DD or descriptive
+  dueDate: string | null; // YYYY-MM-DD, null = neurčené
   description: string;
   status: 'pending' | 'done' | 'urgent';
   actionLink?: string;
@@ -70,7 +71,7 @@ export interface CalculationResult {
   banRangeText: string;
   estimatedBanMonths: number;
   halfBanDate: string | null;
-  decisionDeadlineDate: string;
+  decisionDeadlineDate: string | null;
   tempDrivingExpiryDate: string | null;
   requiresPsychEvaluation: boolean;
   requiresMedicalExam: boolean;
