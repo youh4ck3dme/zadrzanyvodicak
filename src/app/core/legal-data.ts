@@ -44,6 +44,7 @@ export interface CalculationInput {
   blockFineRegimeApplicable?: boolean; // § 71 sa skutočne aplikuje
   unpaidOnSpot?: boolean; // pokuta nebola zaplatená na mieste
   relevantEventDate?: string; // právne relevantný dátum udalosti (YYYY-MM-DD)
+  decisionDeliveredAt?: string; // doručenie rozhodnutia orgánu (YYYY-MM-DD) — spúšťač lehoty § 91 ods. 4
 }
 
 export interface CostItem {

@@ -14,15 +14,30 @@ const check = (name, ok, detail = '') => {
 
 // engine: id + source z LEGAL_RULES blokov
 const engineRules = new Map();
-for (const m of engine.matchAll(/id:\s*'([^']+)',[\s\S]*?source:\s*'([^']+)'/g)) {
-  engineRules.set(m[1], m[2]);
+const seenIds = new Set();
+for (const m of engine.matchAll(/\{[\s\S]*?id:\s*'([^']+)'[\s\S]*?\}/g)) {
+  const body = m[0];
+  const id = m[1];
+  if (seenIds.has(id)) { check(`duplicate engine ID ${id}`, false); }
+  seenIds.add(id);
+  const src = body.match(/source:\s*'([^']+)'/);
+  engineRules.set(id, src ? src[1] : '');
+  if (!src) check(`pravidlo ${id}: chýba source`, false);
 }
 
 // register: riadky tabuľky | ID | § | URL | ...
 const registerRules = new Map();
+const seenRegIds = new Set();
 for (const line of register.split('\n')) {
-  const m = line.match(/^\|\s*(ZR-[A-Z0-9-]+)\s*\|[^|]*\|\s*(https:\/\/\S+?)\s*\|/);
-  if (m) registerRules.set(m[1], m[2]);
+  if (!line.startsWith('| ZR-')) continue;
+  const m = line.match(/^\|\s*(ZR-[A-Z0-9-]+)\s*\|([^|]*)\|\s*(\S+?)\s*\|/);
+  if (!m) { check(`malformed register row: ${line.slice(0, 40)}…`, false); continue; }
+  if (seenRegIds.has(m[1])) check(`duplicate register ID ${m[1]}`, false);
+  seenRegIds.add(m[1]);
+  registerRules.set(m[1], m[3]);
+}
+for (const [, url] of registerRules) {
+  check(`register URL validná: ${url.slice(0, 60)}…`, /^https:\/\/static\.slov-lex\.sk\/static\/SK\/ZZ\/\d{4}\/\d+\/\d{8}\.print\.html$/.test(url));
 }
 
 check('engine má pravidlá', engineRules.size >= 9, `${engineRules.size}`);

@@ -260,3 +260,32 @@ describe('P0 return-date inference', () => {
     expect(ret?.dueDate).toBe('2027-12-01');
   });
 });
+
+describe('Independent review remediation (PR #7)', () => {
+  it('§71 summaryAdvice: bez evidence → NEEDS_MORE_INFORMATION, s false → tiež', () => {
+    const cs = TestBed.inject(CaseState);
+    expect(cs.evaluateCalculation(base('unpaid_fine')).summaryAdvice).toContain('NEEDS_MORE_INFORMATION');
+    expect(cs.evaluateCalculation(base('unpaid_fine', { blockFineRegimeApplicable: false })).summaryAdvice).toContain('NEEDS_MORE_INFORMATION');
+    const ok = cs.evaluateCalculation(base('unpaid_fine', { blockFineRegimeApplicable: true, unpaidOnSpot: true, relevantEventDate: '2026-12-01' }));
+    expect(ok.summaryAdvice).toContain('§ 71 ods. 2');
+  });
+  it('žiadny examDate odvodený zo zadržania; iba od doručenia rozhodnutia', () => {
+    const cs = TestBed.inject(CaseState);
+    const r = cs.evaluateCalculation(base('medical_psych'));
+    const exam = r.generatedTimeline.find((t) => t.id === 'step-3-exams');
+    expect(exam?.dueDate ?? null).toBeNull();
+    const r2 = cs.evaluateCalculation(base('medical_psych', { decisionDeliveredAt: '2026-12-01' }));
+    expect(r2.generatedTimeline.find((t) => t.id === 'step-3-exams')?.dueDate).toBe('2026-12-31');
+  });
+  it('neplatný sanctionCommencedAt → null halfBan aj fullEnd', () => {
+    const cs = TestBed.inject(CaseState);
+    const r = cs.evaluateCalculation(base('serious_offense', { imposedBanMonths: 12, finalDecision: true, sanctionCommencedAt: '2026-02-31' }));
+    expect(r.halfBanDate).toBeNull();
+    expect(r.generatedTimeline.find((t) => t.id === 'step-5-return')?.dueDate ?? null).toBeNull();
+  });
+  it('11 kategórií → 11 odlišných categoryId výstupov z engine', async () => {
+    const { DIAGNOSTIC_CATEGORIES } = await import('./categories');
+    const outs = new Set(DIAGNOSTIC_CATEGORIES.map((c) => assessCase(c.id, {}).categoryId));
+    expect(outs.size).toBe(11);
+  });
+});

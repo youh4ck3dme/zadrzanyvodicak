@@ -109,7 +109,7 @@ import { SeoMeta } from '../core/seo-meta';
                     >
                       <div>
                         <div class="text-sm font-semibold text-[#0F1D36]">Alkohol / odmietnutie skúšky — individuálne posúdenie</div>
-                        <div class="text-xs text-slate-600">Trestné konanie · § 289 Trestného zákona · Nutná obhajoba</div>
+                        <div class="text-xs text-slate-600">Možné trestné konanie (§ 289 TZ) — individuálne posúdenie · Odporúčame advokáta</div>
                       </div>
                       <mat-icon class="text-slate-500">arrow_forward</mat-icon>
                     </button>
@@ -161,7 +161,7 @@ import { SeoMeta } from '../core/seo-meta';
               <div class="font-mono-tabular text-xl sm:text-2xl font-semibold text-[#0F1D36]">§ 289 TZ</div>
               <div class="mt-1 text-sm font-semibold text-[#0F1D36]">Ohrozenie pod vplyvom látky — posudzuje sa ovplyvnenie, nie iba číslo</div>
               <p class="mt-1 text-xs text-slate-600">
-                Koncentrácia alkoholu v dychu (alebo odmietnutie testu), od ktorej sa prípad posudzuje ako prečin v trestnom konaní.
+                O trestnom konaní (§ 289 TZ) rozhoduje preukázané ovplyvnenie pod vplyvom návykovej látky — nie sama číselná hodnota ani odmietnutie testu.
               </p>
             </div>
 
@@ -252,7 +252,7 @@ import { SeoMeta } from '../core/seo-meta';
                 Kalkulačka lehôt, sankcií a povinných vyšetrení
               </h3>
               <p class="mt-2 max-w-2xl text-sm leading-relaxed text-slate-600">
-                Zadajte nameranú hodnotu alkoholu (v mg/l alebo ‰), nezaplatenú blokovú pokutu alebo iný dôvod zadržania. Okamžite uvidíte, či ide o priestupok alebo trestný čin, kedy uplynie 15-dňová lehota na rozhodnutie, kedy môžete žiadať o skrátenie zákazu na polovicu a koľko stoja psychotesty či lekárske posudky.
+                Zadajte dôvod zadržania a dostupné fakty. Výsledok je informatívny odhad — právnu kvalifikáciu vždy určuje príslušný orgán; lehoty počítame iba tam, kde sú zákonne preukázané.
               </p>
             </div>
             <div class="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-[#E5E0D5] pt-4">

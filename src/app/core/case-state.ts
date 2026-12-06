@@ -15,7 +15,7 @@ import {
   SPECIALISTS_CATALOG,
   TimelineStep,
 } from './legal-data';
-import { isBlockFineRegimeEstablished } from './legal-data';
+import { isBlockFineRegimeEstablished, isValidDateOnly } from './legal-data';
 import { FirebaseService } from './firebase.service';
 
 const STORAGE_KEY = 'zadrzanyvodicak_case_state_v1';
@@ -168,8 +168,9 @@ export class CaseState {
       banRangeText = 'Bez zákazu činnosti (ak pokutu uhradíte v lehote)';
       estimatedBanMonths = 0;
       recommendedDocumentId = 'return_unpaid_fine_71';
-      summaryAdvice =
-        'Ak pokutu uloženú na mieste uhradíte do 15 dní a predložíte doklad o zaplatení príslušnému dopravnému inšpektorátu, vodičský preukaz vám bezodkladne vrátia bez správneho konania a bez skúšok.';
+      summaryAdvice = isBlockFineRegimeEstablished(input)
+        ? 'Ak blokovú pokutu (§ 71) uhradíte do 15 dní od právne relevantnej udalosti a predložíte doklad, preukaz vám vrátia bezodkladne podľa § 71 ods. 2.'
+        : 'NEEDS_MORE_INFORMATION: režim § 71 nebol preukázaný (chýba potvrdenie blokovej pokuty, nezaplatenie na mieste alebo relevantný dátum) — lehota ani bezodkladné vrátenie sa neurčuje.';
     } else if (input.reason === 'refusal') {
       // Phase 1.1: odmietnutie vyšetrenia NESMIE byť automaticky trestný čin — individuálne posúdenie
       classification = 'administrativne_zadrzanie';
@@ -259,7 +260,7 @@ export class CaseState {
     // Phase 1.5: polovica zákazu iba pri právoplatnom rozhodnutí s platným začiatkom sankcie —
     // nikdy z dátumu fyzického zadržania; inak NEEDS_MORE_INFORMATION (null)
     const halfBanDate =
-      estimatedBanMonths > 0 && input.finalDecision === true && input.sanctionCommencedAt
+      estimatedBanMonths > 0 && input.finalDecision === true && isValidDateOnly(input.sanctionCommencedAt)
         ? this.formatDateIso(this.addMonths(new Date(input.sanctionCommencedAt), Math.max(1, Math.round(estimatedBanMonths / 2))))
         : null;
 
@@ -774,9 +775,10 @@ export class CaseState {
     });
 
     if (requiresMedical || requiresPsych) {
-      const examDate = this.formatDateIso(
-        this.addMonths(retentionDateObj, Math.max(1, Math.floor(estimatedBanMonths / 3)))
-      );
+      // P0: žiadny vymyslený termín vyšetrenia z dátumu zadržania — iba od doručenia rozhodnutia orgánu (§ 91 ods. 4), inak null
+      const examDate = input.decisionDeliveredAt && isValidDateOnly(input.decisionDeliveredAt)
+        ? this.formatDateIso(this.addDays(new Date(input.decisionDeliveredAt), 30))
+        : null;
       steps.push({
         id: 'step-3-exams',
         order: 3,
@@ -809,15 +811,13 @@ export class CaseState {
     // P0: žiadny odvodený koniec zákazu/termín vrátenia z dátumu fyzického zadržania.
     // fullEndDate iba pri právoplatnom rozhodnutí + začiatku sankcie + uloženej dĺžke; inak null (unknown).
     const fullEndDate =
-      input.finalDecision === true && input.sanctionCommencedAt && estimatedBanMonths > 0
+      input.finalDecision === true && isValidDateOnly(input.sanctionCommencedAt) && estimatedBanMonths > 0
         ? this.formatDateIso(this.addMonths(new Date(input.sanctionCommencedAt), estimatedBanMonths))
         : null;
     steps.push({
       id: 'step-5-return',
       order: 5,
-      title: requiresRetest
-        ? 'Preskúšanie odbornej spôsobilosti a žiadosť o vrátenie vodičského preukazu'
-        : 'Podanie žiadosti o vrátenie vodičského preukazu na dopravnom inšpektoráte',
+      title: 'Koniec zákazu činnosti ≠ automatické fyzické vrátenie preukazu — vrátenie preukazu a obnovenie oprávnenia sa posudzujú osobitne',
       legalBasis: '§ 70 ods. 7 zákona č. 8/2009 Z. z.',
       dueDate: fullEndDate,
       description:
