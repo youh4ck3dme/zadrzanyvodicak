@@ -14,10 +14,10 @@ Rozsah: tri články vo workflow `draft → legal verification → editorial rev
 
 Pôvodné tvrdenie, že od okamihu zadržania vodič nesmie viesť motorové vozidlo, bolo príliš absolútne.
 
-- § 70 ods. 4 zákona č. 8/2009 Z. z. umožňuje policajtovi v potvrdení povoliť ďalšiu jazdu najviac na 15 dní, ak jazda neohrozí bezpečnosť alebo plynulosť cestnej premávky; povolenie platí len na území SR.
+- § 70 ods. 4 zákona č. 8/2009 Z. z. umožňuje policajtovi v potvrdení výslovne povoliť dočasnú ďalšiu jazdu za zákonných podmienok (toto povolenie nemá výnimky § 70 ods. 7), ak jazda neohrozí bezpečnosť alebo plynulosť cestnej premávky; povolenie platí len na území SR.
 - Pri § 71 ods. 2 existuje samostatné povolenie ďalšej jazdy na 15 dní pri osobitnom režime nezaplatenej blokovej pokuty.
 - § 70 ods. 4 určuje, že policajt zašle preukaz najneskôr nasledujúci pracovný deň orgánu Policajného zboru príslušnému podľa miesta skutku. Draft nesprávne zužoval zákonné označenie orgánu na „ODI“.
-- § 70 ods. 7 stanovuje vydanie rozhodnutia orgánu Policajného zboru do 15 dní od zadržania — s výnimkami podľa § 70 ods. 1 písm. a) a b)–e), kde rozhodnutie v tejto lehote orgán nevydáva (iný procesný režim); tento výklad čaká na nezávislý právny review (NEEDS_REVIEW).
+- § 70 ods. 7 stanovuje vydanie rozhodnutia orgánu Policajného zboru do 15 dní od zadržania. Výnimky § 70 ods. 7: rozhodnutie o zadržaní sa nevydá, ak podľa § 70 ods. 1 písm. a) už bolo právoplatne rozhodnuté o zákaze činnosti v tejto 15-dňovej lehote a orgán sa o tom dozvedel, ani v prípadoch § 70 ods. 1 písm. b)–e). Uplynutie 15 dní nevracia preukaz automaticky. (Výklad NEEDS_REVIEW.)
 - § 70 ods. 6 ukladá priebežne skúmať odôvodnenosť zadržania a vrátiť preukaz bezodkladne, ak dôvody nie sú alebo pominuli.
 - Jazda počas zadržania nie je bez ďalších skutkových okolností automaticky trestným činom. Text bol zmenený tak, aby rozlišoval priestupok, zákaz činnosti a výslovne povolenú jazdu.
 
