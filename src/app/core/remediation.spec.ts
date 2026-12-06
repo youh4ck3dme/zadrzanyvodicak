@@ -274,7 +274,7 @@ describe('Independent review remediation (PR #7)', () => {
     const r = cs.evaluateCalculation(base('medical_psych'));
     const exam = r.generatedTimeline.find((t) => t.id === 'step-3-exams');
     expect(exam?.dueDate ?? null).toBeNull();
-    const r2 = cs.evaluateCalculation(base('medical_psych', { examOrderedByAuthority: true, authorityDecisionRef: 'PZ-1/2026', decisionDeliveredAt: '2026-12-01' }));
+    const r2 = cs.evaluateCalculation(base('medical_psych', { examOrderedByAuthority: true, authorityDecisionRef: 'PZ-1/2026', authorityDecisionDate: '2026-11-20', decisionDeliveredAt: '2026-12-01', evidenceSourceStatus: 'document_verified' }));
     expect(r2.generatedTimeline.find((t) => t.id === 'step-3-exams')?.dueDate).toBe('2026-12-31');
   });
   it('neplatný sanctionCommencedAt → null halfBan aj fullEnd', () => {
@@ -303,7 +303,7 @@ describe('§ 91(4) exam deadline — evidence-based', () => {
   });
   it('nariadenie + platné doručenie → 30 dní', () => {
     const cs = TestBed.inject(CaseState);
-    const r = cs.evaluateCalculation(base('medical_psych', { examOrderedByAuthority: true, authorityDecisionRef: 'PZ-1/2026', decisionDeliveredAt: '2026-12-01' }));
+    const r = cs.evaluateCalculation(base('medical_psych', { examOrderedByAuthority: true, authorityDecisionRef: 'PZ-1/2026', authorityDecisionDate: '2026-11-20', decisionDeliveredAt: '2026-12-01', evidenceSourceStatus: 'document_verified' }));
     expect(r.generatedTimeline.find((t) => t.id === 'step-3-exams')?.dueDate).toBe('2026-12-31');
   });
   it('neplatné doručenie → null', () => {
@@ -336,7 +336,7 @@ describe('§ 91(4) evidence model (final)', () => {
   });
   it('plná evidence (ref + doručenie) → 30 dní', () => {
     const cs = TestBed.inject(CaseState);
-    const r = cs.evaluateCalculation(base('medical_psych', { examOrderedByAuthority: true, authorityDecisionRef: 'PZ-123/2026', decisionDeliveredAt: '2026-12-01' }));
+    const r = cs.evaluateCalculation(base('medical_psych', { examOrderedByAuthority: true, authorityDecisionRef: 'PZ-123/2026', authorityDecisionDate: '2026-11-20', decisionDeliveredAt: '2026-12-01', evidenceSourceStatus: 'document_verified' }));
     expect(r.generatedTimeline.find((t) => t.id === 'step-3-exams')?.dueDate).toBe('2026-12-31');
   });
 });
@@ -357,5 +357,32 @@ describe('11 kategórií — behaviorálne testy (pravidlá, status, missing)', 
     for (const c of DIAGNOSTIC_CATEGORIES.filter((c) => c.legalReviewRequired)) {
       expect(assessCase(c.id, {}).status).toBe('NEEDS_LAWYER_REVIEW');
     }
+  });
+});
+
+describe('P0 § 91(4): document_verified required', () => {
+  it('user-declared aj s ref+dátumom → null (nie je overené)', () => {
+    const cs = TestBed.inject(CaseState);
+    const r = cs.evaluateCalculation(base('medical_psych', {
+      examOrderedByAuthority: true, authorityDecisionRef: 'PZ-1/2026',
+      authorityDecisionDate: '2026-11-20', decisionDeliveredAt: '2026-12-01', evidenceSourceStatus: 'user_declared',
+    }));
+    expect(r.generatedTimeline.find((t) => t.id === 'step-3-exams')?.dueDate ?? null).toBeNull();
+  });
+  it('document_verified + kompletné dáta → 30 dní od doručenia', () => {
+    const cs = TestBed.inject(CaseState);
+    const r = cs.evaluateCalculation(base('medical_psych', {
+      examOrderedByAuthority: true, authorityDecisionRef: 'PZ-1/2026',
+      authorityDecisionDate: '2026-11-20', decisionDeliveredAt: '2026-12-01', evidenceSourceStatus: 'document_verified',
+    }));
+    expect(r.generatedTimeline.find((t) => t.id === 'step-3-exams')?.dueDate).toBe('2026-12-31');
+  });
+  it('document_verified ale neplatný dátum rozhodnutia → null', () => {
+    const cs = TestBed.inject(CaseState);
+    const r = cs.evaluateCalculation(base('medical_psych', {
+      examOrderedByAuthority: true, authorityDecisionRef: 'PZ-1/2026',
+      authorityDecisionDate: '2026-13-40', decisionDeliveredAt: '2026-12-01', evidenceSourceStatus: 'document_verified',
+    }));
+    expect(r.generatedTimeline.find((t) => t.id === 'step-3-exams')?.dueDate ?? null).toBeNull();
   });
 });

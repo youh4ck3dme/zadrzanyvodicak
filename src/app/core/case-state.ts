@@ -779,9 +779,12 @@ export class CaseState {
       // P1: 30-dňová lehota § 91 ods. 4 iba ak orgán nariadil vyšetrenie a poznáme doručenie rozhodnutia; inak null
       // § 91 ods. 4: 30 dní iba pri establishnutej povinnosti — nariadenie orgánom + doručenie rozhodnutia;
       // user-declared bez overenia dokumentu → null + NEEDS_MORE_INFORMATION
+      // P0: § 91 ods. 4 — 30 dní iba pri document_verified dôkaze (nie user-declared) + referencia + platné doručenie
       const examDate =
         input.examOrderedByAuthority === true &&
+        input.evidenceSourceStatus === 'document_verified' &&
         input.authorityDecisionRef &&
+        isValidDateOnly(input.authorityDecisionDate) &&
         isValidDateOnly(input.decisionDeliveredAt)
           ? this.formatDateIso(this.addDays(new Date(input.decisionDeliveredAt), 30))
           : null;
