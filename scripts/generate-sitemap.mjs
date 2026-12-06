@@ -37,6 +37,20 @@ if (existsSync(guidesJsonPath)) {
   }
 }
 
+urls.push({ loc: '/blog', changefreq: 'weekly', lastmod: today });
+try {
+  const blogSeed = JSON.parse(
+    readFileSync(join(root, 'src', 'assets', 'blog-seed.json'), 'utf8'),
+  );
+  for (const a of blogSeed.articles ?? []) {
+    if (a.slug && a.status === 'published') {
+      urls.push({ loc: `/blog/${a.slug}`, changefreq: 'monthly', lastmod: a.updatedAt || today });
+    }
+  }
+} catch {
+  // bez seed súboru — blog URL sa pridávajú dynamicky cez server
+}
+
 const xml =
   '<?xml version="1.0" encoding="UTF-8"?>\n' +
   '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +

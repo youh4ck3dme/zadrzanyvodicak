@@ -29,6 +29,7 @@ if (existsSync(dist)) {
     '/sluzby',
     '/druhy-start',
     '/navody',
+    '/blog',
     '/poradna',
     '/riesenia',
     '/moj-pripad',

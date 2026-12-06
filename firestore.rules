@@ -278,6 +278,27 @@ service cloud.firestore {
     }
 
     // -----------------------------------------------------------------------
+    // Collection: /blog_categories/{id} (public read, admin-only write)
+    // -----------------------------------------------------------------------
+    match /blog_categories/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // -----------------------------------------------------------------------
+    // Collection: /blog_articles/{id} (public read of published, admin-only write)
+    // -----------------------------------------------------------------------
+    match /blog_articles/{id} {
+      allow read: if resource.data.status == 'published' || isAdmin();
+      allow create, update, delete: if isAdmin()
+        && incoming().slug is string
+        && incoming().slug.size() >= 3
+        && incoming().slug.size() <= 128
+        && incoming().slug.matches('^[a-z0-9-]+$')
+        && incoming().status in ['draft', 'review', 'scheduled', 'published', 'archived'];
+    }
+
+    // -----------------------------------------------------------------------
     // Collection: /admins/{adminUid} (Read-only for self check, managed externally)
     // -----------------------------------------------------------------------
     match /admins/{adminUid} {
