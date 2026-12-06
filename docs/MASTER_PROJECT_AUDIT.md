@@ -1,0 +1,4 @@
+# MASTER_PROJECT_AUDIT (Phase 1.2+3+4)
+
+Base: main @ 41c885d · Branch: feature/drugs-first-d52920 · PR #7 (draft, nemergnuté)
+Zmeny: legal-engine.ts (nový), categories.ts, case-state.ts (Phase 1.2 opravy), legal-data.ts (evidence polia), calculator.ts, home.ts (audit zastaraných tvrdení), +11 testov, dokumentácia. PR #6 nedotknutý, main nemenený, žiadny deploy.

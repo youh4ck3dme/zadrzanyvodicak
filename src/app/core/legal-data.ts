@@ -38,6 +38,7 @@ export interface CalculationInput {
   refusalOfExam?: boolean;
   proceedingType?: 'none' | 'administrative' | 'criminal' | 'pending';
   finalDecision?: boolean;
+  sanctionCommencedAt?: string; // YYYY-MM-DD — začiatok sankcie podľa rozhodnutia
 }
 
 export interface CostItem {

@@ -96,7 +96,7 @@ import { SeoMeta } from '../core/seo-meta';
                       class="flex w-full items-center justify-between rounded-lg border border-[#E5E0D5] bg-[#FBF9F5] px-4 py-3 text-left transition-colors hover:border-[#0F1D36]"
                     >
                       <div>
-                        <div class="text-sm font-semibold text-[#0F1D36]">Alkohol do 1,00 ‰ (pod 0,48 mg/l)</div>
+                        <div class="text-sm font-semibold text-[#0F1D36]">Alkohol za volantom (priestupok / podľa posúdenia)</div>
                         <div class="text-xs text-slate-600">Priestupok v správnom konaní · § 22 zákona o priestupkoch</div>
                       </div>
                       <mat-icon class="text-slate-500">arrow_forward</mat-icon>
@@ -108,7 +108,7 @@ import { SeoMeta } from '../core/seo-meta';
                       class="flex w-full items-center justify-between rounded-lg border border-[#E5E0D5] bg-[#FBF9F5] px-4 py-3 text-left transition-colors hover:border-[#0F1D36]"
                     >
                       <div>
-                        <div class="text-sm font-semibold text-[#0F1D36]">Alkohol nad 1,00 ‰ alebo odmietnutie skúšky</div>
+                        <div class="text-sm font-semibold text-[#0F1D36]">Alkohol / odmietnutie skúšky — individuálne posúdenie</div>
                         <div class="text-xs text-slate-600">Trestné konanie · § 289 Trestného zákona · Nutná obhajoba</div>
                       </div>
                       <mat-icon class="text-slate-500">arrow_forward</mat-icon>
@@ -158,8 +158,8 @@ import { SeoMeta } from '../core/seo-meta';
             </div>
 
             <div class="rounded-xl border border-[#E5E0D5] bg-white p-4 sm:p-5">
-              <div class="font-mono-tabular text-xl sm:text-2xl font-semibold text-[#0F1D36]">0,48 mg/l (1,00 ‰)</div>
-              <div class="mt-1 text-sm font-semibold text-[#0F1D36]">Trestnoprávna hranica (§ 289 TZ)</div>
+              <div class="font-mono-tabular text-xl sm:text-2xl font-semibold text-[#0F1D36]">§ 289 TZ</div>
+              <div class="mt-1 text-sm font-semibold text-[#0F1D36]">Ohrozenie pod vplyvom látky — posudzuje sa ovplyvnenie, nie iba číslo</div>
               <p class="mt-1 text-xs text-slate-600">
                 Koncentrácia alkoholu v dychu (alebo odmietnutie testu), od ktorej sa prípad posudzuje ako prečin v trestnom konaní.
               </p>

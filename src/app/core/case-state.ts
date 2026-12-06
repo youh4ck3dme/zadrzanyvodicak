@@ -203,16 +203,18 @@ export class CaseState {
       legalSection = '§ 22 ods. 1 písm. e) zákona č. 372/1990 Zb. o priestupkoch';
       severityLevel = 'medium';
       fineRangeEur = '150 € – 800 € (v správnom konaní)';
-      banRangeText = 'Zákaz činnosti do 3 rokov (orientačne 6 – 16 mesiacov podľa okolností)';
-      estimatedBanMonths = input.imposedBanMonths > 0 ? input.imposedBanMonths : 12;
-      requiresPsychEvaluation = true;
-      requiresMedicalExam = true;
-      requiresExpertCounseling = true;
-      requiresDrivingSchoolRetest = input.repeatOffenseIn12Months || estimatedBanMonths >= 24;
+      banRangeText = 'Zákaz činnosti do 3 rokov podľa rozhodnutia — neodhadujeme bez právoplatnej sankcie';
+      // Phase 1.2: žiadny default 12 mesiacov; polovica zákazu iba s platným rozhodnutím a začiatkom sankcie
+      estimatedBanMonths = input.imposedBanMonths > 0 ? input.imposedBanMonths : 0;
+      // Phase 1.2: žiadne automatické psych/lekárske nároky iba z merania — iba ak zákonný spúťač (napr. § 91 ods. 4 po rozhodnutí)
+      requiresPsychEvaluation = false;
+      requiresMedicalExam = false;
+      requiresExpertCounseling = false;
+      requiresDrivingSchoolRetest = input.repeatOffenseIn12Months;
       requiresLawyerReview = true;
       recommendedDocumentId = 'waiver_half_ban_14';
       summaryAdvice =
-        'Ide o závažný priestupok riešený pred dopravným inšpektorátom. Pred vrátením vodičského preukazu bude potrebné preskúmanie zdravotnej a psychickej spôsobilosti a odborné poradenstvo. Po uplynutí polovice zákazu môžete požiadať o upustenie od zvyšku.';
+        'Priestupok podľa § 22 ods. 1 zákona č. 372/1990 Zb. rieši ODI. Povinnosti (psychológ, lekár, autoškola) vznikajú až rozhodnutím orgánu podľa zákonných podmienok — nie automaticky z nameranej hodnoty. Polovicu zákazu žiadajte až po právoplatnom rozhodnutí s platným začiatkom sankcie.';
     } else if (input.reason === 'serious_offense') {
       classification = 'priestupok';
       classificationTitle = 'Závažné porušenie pravidiel cestnej premávky (rýchlosť / nehoda / 3× závažný priestupok)';
@@ -264,9 +266,11 @@ export class CaseState {
         'Dopravný inšpektorát preukaz vráti až po doručení príkazu exekútora na vrátenie vodičského preukazu (po úhrade dlhu alebo uzatvorení schválenej splátkovej dohody s exekútorom).';
     }
 
+    // Phase 1.5: polovica zákazu iba pri právoplatnom rozhodnutí s platným začiatkom sankcie —
+    // nikdy z dátumu fyzického zadržania; inak NEEDS_MORE_INFORMATION (null)
     const halfBanDate =
-      estimatedBanMonths > 0 && input.reason !== 'unpaid_fine' && input.reason !== 'medical_psych' && input.reason !== 'execution'
-        ? this.formatDateIso(this.addMonths(retentionDateObj, Math.max(1, Math.round(estimatedBanMonths / 2))))
+      estimatedBanMonths > 0 && input.finalDecision === true && input.sanctionCommencedAt
+        ? this.formatDateIso(this.addMonths(new Date(input.sanctionCommencedAt), Math.max(1, Math.round(estimatedBanMonths / 2))))
         : null;
 
     const costBreakdown: CostItem[] = [];

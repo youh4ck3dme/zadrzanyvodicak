@@ -1,0 +1,260 @@
+import { DIAGNOSTIC_CATEGORIES, DiagnosticCategory } from './categories';
+
+/** Fázy dôkazov — unknown ostáva unknown (nikdy sa nekonvertuje na false/negative). */
+export type EvidenceState = 'unknown' | 'not_done' | 'positive' | 'negative' | 'contradictory' | 'pending';
+
+export interface EvidenceModel {
+  screeningType?: string; // dychová skúška / skríningový test / odber krvi
+  screeningResult?: EvidenceState;
+  screeningDateTime?: string;
+  substanceGroup?: string;
+  sampleType?: string;
+  sampleCollectedAt?: string;
+  laboratoryResult?: EvidenceState;
+  medicalExamResult?: EvidenceState;
+  psychiatristExamStatus?: EvidenceState; // § 91 ods. 4
+  refusalType?: 'breath_test' | 'drug_screening' | 'blood_sample' | 'medical_exam' | 'unknown';
+  refusalHealthRiskClaimed?: boolean;
+  contradictoryEvidence?: boolean;
+  authorityDecision?: 'none' | 'retention' | 'proceedings_started' | 'final_decision';
+  decisionFinal?: boolean;
+  decisionDeliveredAt?: string;
+  sanctionCommencedAt?: string;
+  measuredValue?: number;
+  measuredUnit?: 'permille' | 'mgl';
+  measurementType?: 'breath' | 'blood' | 'unknown';
+  impairmentAssessed?: boolean;
+}
+
+export type AssessmentStatus = 'PASS' | 'NEEDS_MORE_INFORMATION' | 'NEEDS_LAWYER_REVIEW' | 'NOT_APPLICABLE';
+
+export interface LegalRule {
+  id: string;
+  source: string; // Slov-Lex URL
+  section: string;
+  effectiveFrom: string;
+  trigger: string;
+  consequence: string;
+  authority: string;
+  deadline?: { event: string; periodDays: number; basis: string };
+  reviewStatus: 'VERIFIED' | 'NEEDS_REVIEW';
+}
+
+/** Centrálny register právnych pravidiel — žiadne duplicity v UI. */
+export const LEGAL_RULES: LegalRule[] = [
+  {
+    id: 'ZR-70-1-ZADRZANIE',
+    source: 'https://www.slov-lex.sk/ezbierky/pravne-predpisy/SK/ZZ/2009/8/',
+    section: '§ 70 ods. 1 zákona č. 8/2009 Z. z.',
+    effectiveFrom: '2009-02-01',
+    trigger: 'Dôvodné podozrenie zo zákonom stanoveného konania pri vedení vozidla',
+    consequence: 'Policajt zadrží vodičský preukaz na mieste (fyzické zadržanie ≠ odobratie oprávnenia)',
+    authority: 'Policajný zbor',
+    reviewStatus: 'VERIFIED',
+  },
+  {
+    id: 'ZR-70-7-ROZHODNUTIE-15DNI',
+    source: 'https://www.slov-lex.sk/ezbierky/pravne-predpisy/SK/ZZ/2009/8/',
+    section: '§ 70 ods. 7 zákona č. 8/2009 Z. z.',
+    effectiveFrom: '2009-02-01',
+    trigger: 'Zadržanie preukazu podľa § 70 — rozhodnutie orgánu',
+    consequence: 'Lehota 15 dní na rozhodnutie — iba tam, kde § 70 túto lehotuviaže; nie univerzálne pre všetky kategórie',
+    authority: 'Príslušný orgán PZ / ODI',
+    deadline: { event: 'zadržanie preukazu', periodDays: 15, basis: '§ 70 ods. 7' },
+    reviewStatus: 'NEEDS_REVIEW',
+  },
+  {
+    id: 'ZR-71-BLOKOVA-POKUTA',
+    source: 'https://www.slov-lex.sk/ezbierky/pravne-predpisy/SK/ZZ/2009/8/',
+    section: '§ 71 ods. 1–2 zákona č. 8/2009 Z. z.',
+    effectiveFrom: '2009-02-01',
+    trigger: 'Bloková pokuta nezaplatená na mieste — osobitný režim, nejde o každú pokutu',
+    consequence: 'Zadržanie VP; vrátenie bezodkladne po úhrade v 15-dňovej lehote a predložení dokladu',
+    authority: 'ODI',
+    deadline: { event: 'uloženie blokovej pokuty', periodDays: 15, basis: '§ 71 ods. 2' },
+    reviewStatus: 'VERIFIED',
+  },
+  {
+    id: 'ZR-22-1E-ALKOHOL-V-ORGANIZME',
+    source: 'https://www.slov-lex.sk/ezbierky/pravne-predpisy/SK/ZZ/1990/372/',
+    section: '§ 22 ods. 1 písm. e) zákona č. 372/1990 Zb.',
+    effectiveFrom: '1990-10-01',
+    trigger: 'Alkohol zistený v organizme vodiča za zákonných podmienok',
+    consequence: 'Priestupok — pokuta; žiadna automatická trestná kvalifikácia iba z čísla',
+    authority: 'ODI',
+    reviewStatus: 'VERIFIED',
+  },
+  {
+    id: 'ZR-22-1A-ODMIETNUTIE',
+    source: 'https://www.slov-lex.sk/ezbierky/pravne-predpisy/SK/ZZ/1990/372/',
+    section: '§ 22 ods. 1 písm. a) zákona č. 372/1990 Zb.',
+    effectiveFrom: '1990-10-01',
+    trigger: 'Odmietnutie vyšetrenia na alkohol/návykové látky',
+    consequence: 'Priestupok — pokuta 300–1 300 €, zákaz činnosti 1–5 rokov; § 289 TZ iba ak sú naplnené jeho vlastné znaky',
+    authority: 'ODI / súd podľa posúdenia',
+    reviewStatus: 'VERIFIED',
+  },
+  {
+    id: 'ZR-289-TZ-OHROZENIE',
+    source: 'https://www.slov-lex.sk/ezbierky/pravne-predpisy/SK/ZZ/2005/300/',
+    section: '§ 289 TZ č. 300/2005 Z. z.',
+    effectiveFrom: '2006-01-01',
+    trigger: 'Preukázané ohrozenie pod vplyvom návykovej látky — nestačí sama prítomnosť látky ani pozitívny skríning',
+    consequence: 'Trestné konanie — posudzuje sa individuálne, nikdy automaticky z čísla',
+    authority: 'Prokuratúra / súd',
+    reviewStatus: 'VERIFIED',
+  },
+  {
+    id: 'ZR-91-4-PSYCHIATER-30DNI',
+    source: 'https://www.slov-lex.sk/ezbierky/pravne-predpisy/SK/ZZ/2009/8/',
+    section: '§ 91 ods. 4 zákona č. 8/2009 Z. z.',
+    effectiveFrom: '2009-02-01',
+    trigger: 'Dôvodné podozrenie → nariadené psychiatrické vyšetrenie rozhodnutím',
+    consequence: 'Povinnosť absolvovať do 30 dní od doručenia rozhodnutia — lehota viazaná na doručenie, nie na zadržanie',
+    authority: 'ODI / lekár-špecialista',
+    deadline: { event: 'doručenie rozhodnutia o vyšetrení', periodDays: 30, basis: '§ 91 ods. 4' },
+    reviewStatus: 'NEEDS_REVIEW',
+  },
+  {
+    id: 'ZR-92-3B-OPAKOVANIE-5ROKOV',
+    source: 'https://www.slov-lex.sk/ezbierky/pravne-predpisy/SK/ZZ/2009/8/',
+    section: '§ 92 ods. 3 písm. b) zákona č. 8/2009 Z. z.',
+    effectiveFrom: '2009-02-01',
+    trigger: 'Dve kvalifikované alkohol/drogové konania alebo odmietnutia v priebehu 5 rokov',
+    consequence: 'Možnosť odobratia vodičského oprávnenia — odlišné od fyzického zadržania preukazu',
+    authority: 'ODI',
+    deadline: { event: 'druhé konanie', periodDays: 1826, basis: '§ 92 ods. 3 písm. b) — 5-ročný spätný pohľad' },
+    reviewStatus: 'NEEDS_REVIEW',
+  },
+  {
+    id: 'ZR-92-8B-NAVRAT-PO-ODOBRATI',
+    source: 'https://www.slov-lex.sk/ezbierky/pravne-predpisy/SK/ZZ/2009/8/',
+    section: '§ 92 ods. 8 písm. b) zákona č. 8/2009 Z. z.',
+    effectiveFrom: '2009-02-01',
+    trigger: 'Žiadosť o vrátenie oprávnenia po odobratí podľa § 92 ods. 3 písm. b)',
+    consequence: 'Podmienky návratu oprávnenia — posudky, skúšky podľa zákona',
+    authority: 'ODI',
+    reviewStatus: 'NEEDS_REVIEW',
+  },
+];
+
+export interface LegalAssessment {
+  status: AssessmentStatus;
+  categoryId: string;
+  dimensions: {
+    legalQualification: string;
+    physicalLicenceStatus: string;
+    drivingEntitlementStatus: string;
+    proceedingType: string;
+    evidenceStatus: string;
+    authorityDecisionStatus: string;
+    sanctionStatus: string;
+  };
+  applicableRules: string[];
+  missing: string[];
+  warnings: string[];
+  lawyerReviewRequired: boolean;
+}
+
+export function categoryById(id: string): DiagnosticCategory | undefined {
+  return DIAGNOSTIC_CATEGORIES.find((c) => c.id === id);
+}
+
+/**
+ * Fail-closed assessment — nikdy nevyrába právny záver z neúplných dôkazov.
+ */
+export function assessCase(categoryId: string, evidence: EvidenceModel): LegalAssessment {
+  const category = categoryById(categoryId);
+  const missing: string[] = [];
+  const warnings: string[] = [];
+  let status: AssessmentStatus = 'PASS';
+  const lawyerReviewRequired = category?.legalReviewRequired ?? true;
+
+  if (!category) {
+    return {
+      status: 'NOT_APPLICABLE', categoryId,
+      dimensions: emptyDimensions(),
+      applicableRules: [], missing: ['Neznáma kategória'], warnings: [], lawyerReviewRequired: true,
+    };
+  }
+
+  if (categoryId === 'drugs') {
+    if (!evidence.screeningResult || evidence.screeningResult === 'unknown') missing.push('Výsledok skríningového testu');
+    if (!evidence.laboratoryResult || evidence.laboratoryResult === 'unknown' || evidence.laboratoryResult === 'pending') {
+      missing.push('Potvrdzujúci laboratórny výsledok');
+    }
+    if (evidence.laboratoryResult === 'contradictory' || evidence.contradictoryEvidence) {
+      warnings.push('Rozporné dôkazy — individuálne posúdenie');
+      status = 'NEEDS_LAWYER_REVIEW';
+    }
+    if (evidence.screeningResult === 'positive' && evidence.laboratoryResult === 'negative') {
+      warnings.push('Negatívny laboratórny výsledok po pozitívnom skríningu nevylučuje automaticky iné právne dôvody zadržania');
+    }
+    if (evidence.screeningResult === 'positive' && !evidence.laboratoryResult) {
+      warnings.push('Pozitívny skríning nie je konečný laboratórny nález');
+    }
+    if (evidence.refusalType && evidence.refusalType !== 'unknown') {
+      warnings.push('Odmietnutie vyšetrenia sa posudzuje podľa § 22 ods. 1 písm. a) zákona č. 372/1990 Zb.');
+    }
+  }
+
+  if (categoryId === 'refusal') {
+    if (!evidence.refusalType || evidence.refusalType === 'unknown') missing.push('Druh odmietnutého vyšetrenia');
+    warnings.push('Odmietnutie vyšetrenia = priestupok podľa § 22 ods. 1 písm. a); § 289 TZ iba pri naplnení jeho znakov');
+    status = 'NEEDS_LAWYER_REVIEW';
+  }
+
+  if (categoryId === 'alcohol') {
+    if (evidence.measuredValue === undefined) missing.push('Nameraná hodnota alkoholu');
+    if (!evidence.measurementType || evidence.measurementType === 'unknown') missing.push('Typ merania (dych/krv)');
+    if (evidence.measuredValue !== undefined && !evidence.impairmentAssessed) {
+      warnings.push('Číselná hodnota sama osebe nestanovuje trestný čin — rozhoduje ovplyvnenie (§ 289 TZ)');
+    }
+  }
+
+  if (['accident', 'speeding', 'rules', 'existing_ban'].includes(categoryId)) {
+    if (!evidence.authorityDecision || evidence.authorityDecision === 'none') missing.push('Rozhodnutie orgánu');
+  }
+
+  if (categoryId === 'existing_ban') {
+    if (!evidence.sanctionCommencedAt) missing.push('Dátum začiatku zákazu (nesmie sa odvodzovať od zadržania)');
+  }
+
+  if (missing.length > 0) status = 'NEEDS_MORE_INFORMATION';
+
+  const rules = LEGAL_RULES.filter((r) =>
+    (categoryId === 'drugs' && ['ZR-70-1-ZADRZANIE', 'ZR-289-TZ-OHROZENIE', 'ZR-91-4-PSYCHIATER-30DNI'].includes(r.id)) ||
+    (categoryId === 'refusal' && ['ZR-22-1A-ODMIETNUTIE', 'ZR-289-TZ-OHROZENIE'].includes(r.id)) ||
+    (categoryId === 'alcohol' && ['ZR-22-1E-ALKOHOL-V-ORGANIZME', 'ZR-289-TZ-OHROZENIE', 'ZR-91-4-PSYCHIATER-30DNI'].includes(r.id)) ||
+    (categoryId === 'unpaid_fine' && ['ZR-71-BLOKOVA-POKUTA', 'ZR-70-1-ZADRZANIE'].includes(r.id)) ||
+    (categoryId === 'execution' && ['ZR-70-1-ZADRZANIE'].includes(r.id)) ||
+    (categoryId === 'existing_ban' && ['ZR-92-3B-OPAKOVANIE-5ROKOV', 'ZR-92-8B-NAVRAT-PO-ODOBRATI'].includes(r.id)) ||
+    ['medical_psych'].includes(categoryId) && ['ZR-91-4-PSYCHIATER-30DNI', 'ZR-70-1-ZADRZANIE'].includes(r.id) ||
+    ['accident', 'speeding', 'rules', 'invalid_licence'].includes(categoryId) && ['ZR-70-1-ZADRZANIE'].includes(r.id)
+  );
+
+  return {
+    status,
+    categoryId,
+    dimensions: {
+      legalQualification: status === 'NEEDS_MORE_INFORMATION' ? 'neurčené — chýbajú dôkazy' : category.statutoryBasis,
+      physicalLicenceStatus: 'zadržaný fyzický preukaz (odlišné od oprávnenia)',
+      drivingEntitlementStatus: 'bez zmeny, kým nerozhodne orgán',
+      proceedingType: category.proceduralType,
+      evidenceStatus: missing.length ? `chýba: ${missing.join(', ')}` : 'dostatočné pre informatívny odhad',
+      authorityDecisionStatus: evidence.authorityDecision ?? 'unknown',
+      sanctionStatus: evidence.sanctionCommencedAt ? `začiatok sankcie ${evidence.sanctionCommencedAt}` : 'žiadna sankcia neurčená',
+    },
+    applicableRules: rules.map((r) => r.id),
+    missing,
+    warnings,
+    lawyerReviewRequired,
+  };
+}
+
+function emptyDimensions(): LegalAssessment['dimensions'] {
+  return {
+    legalQualification: 'unknown', physicalLicenceStatus: 'unknown', drivingEntitlementStatus: 'unknown',
+    proceedingType: 'unknown', evidenceStatus: 'unknown', authorityDecisionStatus: 'unknown', sanctionStatus: 'unknown',
+  };
+}
