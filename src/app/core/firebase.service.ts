@@ -76,6 +76,21 @@ export function shouldFallbackToRedirect(code: string): boolean {
   );
 }
 
+/** Testovateľný auth flow: popup → (popup-blocked/unsupported) redirect; unauthorized-domain nikdy redirect. */
+export async function signInWithGoogleFlow(auth: Auth): Promise<User | null> {
+  try {
+    const result = await signInWithPopup(auth, new GoogleAuthProvider());
+    return result.user;
+  } catch (error) {
+    const code = (error as { code?: string }).code ?? '';
+    if (shouldFallbackToRedirect(code)) {
+      await signInWithRedirect(auth, new GoogleAuthProvider());
+      return null; // redirect prebehne, výsledok príde cez getRedirectResult
+    }
+    throw error;
+  }
+}
+
 @Injectable({
   providedIn: 'root',
 })
@@ -196,24 +211,9 @@ export class FirebaseService {
     this.authLoading.set(true);
     this.authError.set(null);
     try {
-      const provider = new GoogleAuthProvider();
-      const result = await signInWithPopup(this.auth, provider);
-      this.currentUser.set(result.user);
-      return result.user;
-    } catch (error) {
-      const code = this.getAuthErrorCode(error);
-      // P0: unauthorized-domain sa NERIEŠI redirectom — vyžaduje konfiguráciu vo Firebase Console (Authorized domains)
-      if (shouldFallbackToRedirect(code)) {
-        try {
-          await signInWithRedirect(this.auth, new GoogleAuthProvider());
-          return null;
-        } catch (redirectError) {
-          this.authError.set(this.getAuthErrorMessage(this.getAuthErrorCode(redirectError)));
-        }
-      } else {
-        this.authError.set(this.getAuthErrorMessage(code));
-      }
-      return null;
+      const user = await signInWithGoogleFlow(this.auth);
+      if (user) this.currentUser.set(user);
+      return user;
     } finally {
       this.authLoading.set(false);
     }
