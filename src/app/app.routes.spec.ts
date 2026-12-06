@@ -3,7 +3,7 @@ import { routes } from './app.routes';
 describe('app.routes', () => {
   it('všetky stránkové trasy majú title', () => {
     const pageRoutes = routes.filter((r) => r.path && r.path !== '**');
-    expect(pageRoutes.length).toBeGreaterThanOrEqual(13);
+    expect(pageRoutes.length).toBeGreaterThanOrEqual(16);
     for (const r of pageRoutes) {
       expect(r.title, `trasa "${r.path}" nemá title`).toBeTruthy();
     }

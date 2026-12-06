@@ -1,0 +1,44 @@
+{
+  "articles": [
+    {
+      "slug": "alkohol-za-volantom-pod-1-promile",
+      "status": "published",
+      "updatedAt": "2026-12-05"
+    },
+    {
+      "slug": "trestny-cin-289-alkohol-nad-1-promile",
+      "status": "published",
+      "updatedAt": "2026-12-05"
+    },
+    {
+      "slug": "nezaplatena-blokova-pokuta-71",
+      "status": "published",
+      "updatedAt": "2026-12-05"
+    },
+    {
+      "slug": "vratenie-vodicaku-po-polovici-zakazu",
+      "status": "published",
+      "updatedAt": "2026-12-05"
+    },
+    {
+      "slug": "psychotesty-a-odborne-poradenstvo",
+      "status": "published",
+      "updatedAt": "2026-12-05"
+    },
+    {
+      "slug": "tri-zavazne-priestupky-za-12-mesiacov",
+      "status": "published",
+      "updatedAt": "2026-12-05"
+    },
+    {
+      "slug": "exekucne-zadrzanie-vodicskeho-preukazu",
+      "status": "published",
+      "updatedAt": "2026-12-05"
+    },
+    {
+      "slug": "zostatkovy-alkohol-rano-po-oslave",
+      "status": "published",
+      "updatedAt": "2026-12-05"
+    }
+  ]
+}

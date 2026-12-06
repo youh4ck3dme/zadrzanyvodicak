@@ -27,6 +27,7 @@ const STATIC_SITEMAP_PATHS = [
   '/riesenia',
   '/moj-pripad',
   '/navody',
+  '/blog',
 ];
 
 app.get('/sitemap.xml', (req, res) => {
@@ -35,6 +36,7 @@ app.get('/sitemap.xml', (req, res) => {
     ...STATIC_SITEMAP_PATHS,
     ...SEO_GUIDE_SLUGS.map((slug) => `/poradna/${slug}`),
     ...GENERATED_GUIDES.map((g) => `/navody/${g.slug}`),
+    ...SEO_GUIDE_SLUGS.map((slug) => `/blog/${slug}`),
   ];
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
