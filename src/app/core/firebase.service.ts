@@ -68,6 +68,14 @@ export interface FirestoreErrorInfo {
 
 const BOOTSTRAPPED_ADMIN_EMAIL = 'erikbabcan@gmail.com';
 
+/** Rozhodnutie o redirect fallbacke — testovateľné; unauthorized-domain nikdy fallback. */
+export function shouldFallbackToRedirect(code: string): boolean {
+  return (
+    code.includes('popup-blocked') ||
+    code.includes('operation-not-supported-in-this-environment')
+  );
+}
+
 @Injectable({
   providedIn: 'root',
 })
@@ -194,11 +202,8 @@ export class FirebaseService {
       return result.user;
     } catch (error) {
       const code = this.getAuthErrorCode(error);
-      if (
-        code.includes('popup-blocked') ||
-        code.includes('unauthorized-domain') ||
-        code.includes('operation-not-supported-in-this-environment')
-      ) {
+      // P0: unauthorized-domain sa NERIEŠI redirectom — vyžaduje konfiguráciu vo Firebase Console (Authorized domains)
+      if (shouldFallbackToRedirect(code)) {
         try {
           await signInWithRedirect(this.auth, new GoogleAuthProvider());
           return null;
