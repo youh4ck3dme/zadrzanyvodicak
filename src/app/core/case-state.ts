@@ -15,7 +15,7 @@ import {
   SPECIALISTS_CATALOG,
   TimelineStep,
 } from './legal-data';
-import { isBlockFineRegimeEstablished, isValidDateOnly } from './legal-data';
+import { isBlockFineRegimeEstablished, isValidDateOnly, sanitizeEvidenceSourceStatus } from './legal-data';
 import { FirebaseService } from './firebase.service';
 
 const STORAGE_KEY = 'zadrzanyvodicak_case_state_v1';
@@ -782,7 +782,7 @@ export class CaseState {
       // P0: § 91 ods. 4 — 30 dní iba pri document_verified dôkaze (nie user-declared) + referencia + platné doručenie
       const examDate =
         input.examOrderedByAuthority === true &&
-        input.evidenceSourceStatus === 'document_verified' &&
+        ((sanitizeEvidenceSourceStatus(input.evidenceSourceStatus) as string) === 'document_verified') && // nikdy true z klientskeho vstupu
         input.authorityDecisionRef &&
         isValidDateOnly(input.authorityDecisionDate) &&
         isValidDateOnly(input.decisionDeliveredAt)

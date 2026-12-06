@@ -639,6 +639,15 @@ export function isValidDateOnly(value: string | undefined | null): value is stri
   return dt.getUTCFullYear() === y && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d;
 }
 
+/**
+ * P0 provenance: dôkazový stav NESMIE pochádzať z klientskeho vstupu/localStorage.
+ * 'document_verified' môže v budúcnosti nastaviť iba serverovo overený proces;
+ * z používateľského vstupu sa vždy degradouje na 'user_declared'.
+ */
+export function sanitizeEvidenceSourceStatus(value: CalculationInput['evidenceSourceStatus']): CalculationInput['evidenceSourceStatus'] {
+  return value === 'document_verified' ? 'user_declared' : (value === 'user_declared' ? 'user_declared' : 'unknown');
+}
+
 /** P0-1: zdieľaný predikát — režim § 71 je preukázaný iba so všetkými troma evidence poliami. */
 export function isBlockFineRegimeEstablished(input: CalculationInput): boolean {
   return (

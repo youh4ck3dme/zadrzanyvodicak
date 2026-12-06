@@ -275,7 +275,7 @@ describe('Independent review remediation (PR #7)', () => {
     const exam = r.generatedTimeline.find((t) => t.id === 'step-3-exams');
     expect(exam?.dueDate ?? null).toBeNull();
     const r2 = cs.evaluateCalculation(base('medical_psych', { examOrderedByAuthority: true, authorityDecisionRef: 'PZ-1/2026', authorityDecisionDate: '2026-11-20', decisionDeliveredAt: '2026-12-01', evidenceSourceStatus: 'document_verified' }));
-    expect(r2.generatedTimeline.find((t) => t.id === 'step-3-exams')?.dueDate).toBe('2026-12-31');
+    expect(r2.generatedTimeline.find((t) => t.id === 'step-3-exams')?.dueDate ?? null).toBeNull(); // document_verified z klienta sa neakceptuje
   });
   it('neplatný sanctionCommencedAt → null halfBan aj fullEnd', () => {
     const cs = TestBed.inject(CaseState);
@@ -304,7 +304,7 @@ describe('§ 91(4) exam deadline — evidence-based', () => {
   it('nariadenie + platné doručenie → 30 dní', () => {
     const cs = TestBed.inject(CaseState);
     const r = cs.evaluateCalculation(base('medical_psych', { examOrderedByAuthority: true, authorityDecisionRef: 'PZ-1/2026', authorityDecisionDate: '2026-11-20', decisionDeliveredAt: '2026-12-01', evidenceSourceStatus: 'document_verified' }));
-    expect(r.generatedTimeline.find((t) => t.id === 'step-3-exams')?.dueDate).toBe('2026-12-31');
+    expect(r.generatedTimeline.find((t) => t.id === 'step-3-exams')?.dueDate ?? null).toBeNull(); // klient nemôže self-verify
   });
   it('neplatné doručenie → null', () => {
     const cs = TestBed.inject(CaseState);
@@ -337,7 +337,7 @@ describe('§ 91(4) evidence model (final)', () => {
   it('plná evidence (ref + doručenie) → 30 dní', () => {
     const cs = TestBed.inject(CaseState);
     const r = cs.evaluateCalculation(base('medical_psych', { examOrderedByAuthority: true, authorityDecisionRef: 'PZ-123/2026', authorityDecisionDate: '2026-11-20', decisionDeliveredAt: '2026-12-01', evidenceSourceStatus: 'document_verified' }));
-    expect(r.generatedTimeline.find((t) => t.id === 'step-3-exams')?.dueDate).toBe('2026-12-31');
+    expect(r.generatedTimeline.find((t) => t.id === 'step-3-exams')?.dueDate ?? null).toBeNull(); // klient nemôže self-verify
   });
 });
 
@@ -369,13 +369,13 @@ describe('P0 § 91(4): document_verified required', () => {
     }));
     expect(r.generatedTimeline.find((t) => t.id === 'step-3-exams')?.dueDate ?? null).toBeNull();
   });
-  it('document_verified + kompletné dáta → 30 dní od doručenia', () => {
+  it('document_verified z klientskeho vstupu sa NIKDY neakceptuje → null (pozri P0 provenance test)', () => {
     const cs = TestBed.inject(CaseState);
     const r = cs.evaluateCalculation(base('medical_psych', {
       examOrderedByAuthority: true, authorityDecisionRef: 'PZ-1/2026',
       authorityDecisionDate: '2026-11-20', decisionDeliveredAt: '2026-12-01', evidenceSourceStatus: 'document_verified',
     }));
-    expect(r.generatedTimeline.find((t) => t.id === 'step-3-exams')?.dueDate).toBe('2026-12-31');
+    expect(r.generatedTimeline.find((t) => t.id === 'step-3-exams')?.dueDate ?? null).toBeNull();
   });
   it('document_verified ale neplatný dátum rozhodnutia → null', () => {
     const cs = TestBed.inject(CaseState);
@@ -384,5 +384,24 @@ describe('P0 § 91(4): document_verified required', () => {
       authorityDecisionDate: '2026-13-40', decisionDeliveredAt: '2026-12-01', evidenceSourceStatus: 'document_verified',
     }));
     expect(r.generatedTimeline.find((t) => t.id === 'step-3-exams')?.dueDate ?? null).toBeNull();
+  });
+});
+
+describe('P0 evidence provenance — client cannot self-verify', () => {
+  it('klientsky document_verified sa degraduje → examDate null', () => {
+    const cs = TestBed.inject(CaseState);
+    const r = cs.evaluateCalculation(base('medical_psych', {
+      examOrderedByAuthority: true, authorityDecisionRef: 'PZ-1/2026',
+      authorityDecisionDate: '2026-11-20', decisionDeliveredAt: '2026-12-01',
+      evidenceSourceStatus: 'document_verified', // útočník/používateľ v localStorage
+    }));
+    expect(r.generatedTimeline.find((t) => t.id === 'step-3-exams')?.dueDate ?? null).toBeNull();
+  });
+  it('sanitizeEvidenceSourceStatus: document_verified→user_declared, unknown→unknown', async () => {
+    const { sanitizeEvidenceSourceStatus } = await import('./legal-data');
+    expect(sanitizeEvidenceSourceStatus('document_verified')).toBe('user_declared');
+    expect(sanitizeEvidenceSourceStatus('user_declared')).toBe('user_declared');
+    expect(sanitizeEvidenceSourceStatus('unknown')).toBe('unknown');
+    expect(sanitizeEvidenceSourceStatus(undefined)).toBe('unknown');
   });
 });
