@@ -40,6 +40,10 @@ export interface CalculationInput {
   finalDecision?: boolean;
   sanctionCommencedAt?: string; // YYYY-MM-DD — začiatok sankcie podľa rozhodnutia
   categoryId?: string; // P0: identita diagnostickej kategórie (11 kategórií)
+  // § 71 evidence gate: 15-dňová lehota iba ak je preukázaný osobitný režim blokovej pokuty
+  blockFineRegimeApplicable?: boolean; // § 71 sa skutočne aplikuje
+  unpaidOnSpot?: boolean; // pokuta nebola zaplatená na mieste
+  relevantEventDate?: string; // právne relevantný dátum udalosti (YYYY-MM-DD)
 }
 
 export interface CostItem {

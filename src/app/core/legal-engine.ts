@@ -225,11 +225,10 @@ export function assessCase(categoryId: string, evidence: EvidenceModel): LegalAs
     if (!evidence.sanctionCommencedAt) missing.push('Dátum začiatku zákazu (nesmie sa odvodzovať od zadržania)');
   }
 
-  // P0 precedence: rozporné dôkazy > povinný právny review > chýbajúce info.
-  // PASS znamená iba „dôkazy postačujú na informatívny odhad“ — NIKDY nie právnu kvalifikáciu.
+  // FINAL precedence: 1) rozporné dôkazy → LAWYER_REVIEW, 2) povinný právny review → LAWYER_REVIEW,
+  // 3) chýbajúce dôkazy → NEEDS_MORE_INFORMATION, 4) inak PASS (iba dostatočnosť dôkazov, nie právny záver)
+  if (lawyerReviewRequired && (status as string) !== 'NOT_APPLICABLE') status = 'NEEDS_LAWYER_REVIEW' as AssessmentStatus;
   if (missing.length > 0 && status !== 'NEEDS_LAWYER_REVIEW') status = 'NEEDS_MORE_INFORMATION';
-  // P0: povinný právny review kategórie/situácie vždy vynucuje NEEDS_LAWYER_REVIEW — PASS to nikdy neprebije
-  if (lawyerReviewRequired && status === 'PASS') status = 'NEEDS_LAWYER_REVIEW';
 
   const rules = LEGAL_RULES.filter((r) =>
     (categoryId === 'drugs' && ['ZR-70-1-ZADRZANIE', 'ZR-289-TZ-OHROZENIE', 'ZR-91-4-PSYCHIATER-30DNI'].includes(r.id)) ||

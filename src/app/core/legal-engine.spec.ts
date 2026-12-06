@@ -4,7 +4,7 @@ import { DIAGNOSTIC_CATEGORIES } from './categories';
 describe('Legal engine — fail-closed assessment', () => {
   it('pozitívny skríning bez lab výsledku → NEEDS_MORE_INFORMATION', () => {
     const r = assessCase('drugs', { screeningResult: 'positive' });
-    expect(r.status).toBe('NEEDS_MORE_INFORMATION');
+    expect(r.status).toBe('NEEDS_LAWYER_REVIEW'); // drugs má povinný review — ten má prednosť pred chýbajúcim lab
     expect(r.missing.join(' ')).toContain('laboratórny');
   });
 
@@ -41,7 +41,7 @@ describe('Legal engine — fail-closed assessment', () => {
 
   it('alkohol bez nameranej hodnoty → NEEDS_MORE_INFORMATION', () => {
     const r = assessCase('alcohol', {});
-    expect(r.status).toBe('NEEDS_MORE_INFORMATION');
+    expect(r.status).toBe('NEEDS_LAWYER_REVIEW'); // alkohol má povinný review
     expect(r.missing).toContain('Nameraná hodnota alkoholu');
   });
 

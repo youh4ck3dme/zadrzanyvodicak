@@ -5,4 +5,4 @@ Zmeny: legal-engine.ts (nový), categories.ts, case-state.ts (Phase 1.2 opravy),
 
 
 ## Dodatok 2026-12-06 (P0 final blockers)
-- defaultInput.imposedBanMonths 12→0; žiadne „15 dní“ mimo § 71; engine vynucuje NEEDS_LAWYER_REVIEW pri povinnom review; žiadne auto lekárske/psych nároky; 57/57 testov lokálne.
+- defaultInput.imposedBanMonths 12→0; žiadne „15 dní“ mimo § 71; engine vynucuje NEEDS_LAWYER_REVIEW pri povinnom review; žiadne auto lekárske/psych nároky; 57/57 → finálne 63/63 testov lokálne (precedence + § 71 gate).

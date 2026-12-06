@@ -35,7 +35,8 @@ describe('P0 remediation — regresia', () => {
 
   it('žiadna univerzálna 15-dňová lehota (iba § 71 bloková pokuta)', () => {
     expect(cs.evaluateCalculation(base('serious_offense')).decisionDeadlineDate).toBeNull();
-    expect(cs.evaluateCalculation(base('unpaid_fine')).decisionDeadlineDate).not.toBeNull();
+    expect(cs.evaluateCalculation(base('unpaid_fine')).decisionDeadlineDate).toBeNull(); // bez § 71 evidence gate null
+    expect(cs.evaluateCalculation(base('unpaid_fine', { blockFineRegimeApplicable: true, unpaidOnSpot: true, relevantEventDate: '2026-12-01' })).decisionDeadlineDate).not.toBeNull();
   });
 
   it('žiadna automatická klasifikácia alkoholu podľa čísla', () => {
@@ -96,5 +97,35 @@ describe('P0 final blockers', () => {
     const r = cs.evaluateCalculation(base('drugs', { finalDecision: true, medicalExamStatus: 'positive' }));
     expect(r.requiresPsychEvaluation).toBe(false);
     expect(r.requiresMedicalExam).toBe(false);
+  });
+});
+
+describe('Final acceptance — precedence & § 71 gate', () => {
+  it('povinný review + chýbajúce dôkazy → NEEDS_LAWYER_REVIEW (review neprebije chýbajúce)', () => {
+    expect(assessCase('drugs', {}).status).toBe('NEEDS_LAWYER_REVIEW');
+  });
+  it('povinný review + kompletné dôkazy → NEEDS_LAWYER_REVIEW', () => {
+    const r = assessCase('drugs', { screeningResult: 'positive', laboratoryResult: 'positive', impairmentAssessed: true });
+    expect(r.status).toBe('NEEDS_LAWYER_REVIEW');
+  });
+  it('rozporné dôkazy + chýbajúce → NEEDS_LAWYER_REVIEW', () => {
+    const r = assessCase('drugs', { screeningResult: 'positive', laboratoryResult: 'contradictory' });
+    expect(r.status).toBe('NEEDS_LAWYER_REVIEW');
+  });
+  it('bez povinného reviewu + chýbajúce → NEEDS_MORE_INFORMATION', () => {
+    expect(assessCase('speeding', {}).status).toBe('NEEDS_MORE_INFORMATION');
+  });
+  it('bez povinného reviewu + kompletné → PASS', () => {
+    expect(assessCase('unpaid_fine', { authorityDecision: 'final_decision', decisionFinal: true }).status).toBe('PASS');
+  });
+
+  it('§ 71: bez evidence → null; s false → null; s potvrdeným režimom a dátumom → lehota', () => {
+    const cs = TestBed.inject(CaseState);
+    expect(cs.evaluateCalculation(base('unpaid_fine')).decisionDeadlineDate).toBeNull();
+    expect(cs.evaluateCalculation(base('unpaid_fine', { blockFineRegimeApplicable: false })).decisionDeadlineDate).toBeNull();
+    const ok = cs.evaluateCalculation(base('unpaid_fine', {
+      blockFineRegimeApplicable: true, unpaidOnSpot: true, relevantEventDate: '2026-12-01',
+    }));
+    expect(ok.decisionDeadlineDate).toBe('2026-12-16');
   });
 });

@@ -103,8 +103,15 @@ export class CaseState {
     const retentionDateObj = this.parseDate(input.retentionDate);
     // P0 deadline engine: žiadna univerzálna retentionDate+15. Lehota iba tam, kde ju zákon viaže
     // (napr. § 71 ods. 2 pre blokovú pokutu). Dočasné povolenie nejde automaticky predpokladať.
+    // § 71 evidence gate: 15-dňová lehota iba ak je preukázané, že ide o blokovú pokutu nezaplatenú
+    // na mieste a poznáme právne relevantný dátum udalosti — inak null (aplikovateľnosť nepreukázaná)
     const decisionDeadlineDate =
-      input.reason === 'unpaid_fine' ? this.formatDateIso(this.addDays(retentionDateObj, 15)) : null;
+      input.reason === 'unpaid_fine' &&
+      input.blockFineRegimeApplicable === true &&
+      input.unpaidOnSpot === true &&
+      input.relevantEventDate
+        ? this.formatDateIso(this.addDays(new Date(input.relevantEventDate), 15))
+        : null;
     const tempDrivingExpiryDate = null;
 
     // Normalize alcohol to mg/l and permille (1 mg/l ≈ 2.083 permille, 0.48 mg/l ≈ 1.00 permille)
