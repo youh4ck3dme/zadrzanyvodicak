@@ -44,7 +44,7 @@ export interface LegalRule {
 export const LEGAL_RULES: LegalRule[] = [
   {
     id: 'ZR-70-1-ZADRZANIE',
-    source: 'https://www.slov-lex.sk/ezbierky/pravne-predpisy/SK/ZZ/2009/8/',
+    source: 'https://www.slov-lex.sk/ezbierky/pravne-predpisy/SK/ZZ/2009/8/20260101/', // časová verzia platná 01.01.2026 (overiť aktuálnu k 01.12.2026)
     section: '§ 70 ods. 1 zákona č. 8/2009 Z. z.',
     effectiveFrom: '2009-02-01',
     trigger: 'Dôvodné podozrenie zo zákonom stanoveného konania pri vedení vozidla',
@@ -54,7 +54,7 @@ export const LEGAL_RULES: LegalRule[] = [
   },
   {
     id: 'ZR-70-7-ROZHODNUTIE-15DNI',
-    source: 'https://www.slov-lex.sk/ezbierky/pravne-predpisy/SK/ZZ/2009/8/',
+    source: 'https://www.slov-lex.sk/ezbierky/pravne-predpisy/SK/ZZ/2009/8/20260101/', // časová verzia platná 01.01.2026 (overiť aktuálnu k 01.12.2026)
     section: '§ 70 ods. 7 zákona č. 8/2009 Z. z.',
     effectiveFrom: '2009-02-01',
     trigger: 'Zadržanie preukazu podľa § 70 — rozhodnutie orgánu',
@@ -65,7 +65,7 @@ export const LEGAL_RULES: LegalRule[] = [
   },
   {
     id: 'ZR-71-BLOKOVA-POKUTA',
-    source: 'https://www.slov-lex.sk/ezbierky/pravne-predpisy/SK/ZZ/2009/8/',
+    source: 'https://www.slov-lex.sk/ezbierky/pravne-predpisy/SK/ZZ/2009/8/20260101/', // časová verzia platná 01.01.2026 (overiť aktuálnu k 01.12.2026)
     section: '§ 71 ods. 1–2 zákona č. 8/2009 Z. z.',
     effectiveFrom: '2009-02-01',
     trigger: 'Bloková pokuta nezaplatená na mieste — osobitný režim, nejde o každú pokutu',
@@ -76,7 +76,7 @@ export const LEGAL_RULES: LegalRule[] = [
   },
   {
     id: 'ZR-22-1E-ALKOHOL-V-ORGANIZME',
-    source: 'https://www.slov-lex.sk/ezbierky/pravne-predpisy/SK/ZZ/1990/372/',
+    source: 'https://www.slov-lex.sk/ezbierky/pravne-predpisy/SK/ZZ/1990/372/20260101/', // časová verzia
     section: '§ 22 ods. 1 písm. e) zákona č. 372/1990 Zb.',
     effectiveFrom: '1990-10-01',
     trigger: 'Alkohol zistený v organizme vodiča za zákonných podmienok',
@@ -86,7 +86,7 @@ export const LEGAL_RULES: LegalRule[] = [
   },
   {
     id: 'ZR-22-1A-ODMIETNUTIE',
-    source: 'https://www.slov-lex.sk/ezbierky/pravne-predpisy/SK/ZZ/1990/372/',
+    source: 'https://www.slov-lex.sk/ezbierky/pravne-predpisy/SK/ZZ/1990/372/20260101/', // časová verzia
     section: '§ 22 ods. 1 písm. a) zákona č. 372/1990 Zb.',
     effectiveFrom: '1990-10-01',
     trigger: 'Odmietnutie vyšetrenia na alkohol/návykové látky',
@@ -96,7 +96,7 @@ export const LEGAL_RULES: LegalRule[] = [
   },
   {
     id: 'ZR-289-TZ-OHROZENIE',
-    source: 'https://www.slov-lex.sk/ezbierky/pravne-predpisy/SK/ZZ/2005/300/',
+    source: 'https://www.slov-lex.sk/ezbierky/pravne-predpisy/SK/ZZ/2005/300/20260101/', // časová verzia
     section: '§ 289 TZ č. 300/2005 Z. z.',
     effectiveFrom: '2006-01-01',
     trigger: 'Preukázané ohrozenie pod vplyvom návykovej látky — nestačí sama prítomnosť látky ani pozitívny skríning',
@@ -106,7 +106,7 @@ export const LEGAL_RULES: LegalRule[] = [
   },
   {
     id: 'ZR-91-4-PSYCHIATER-30DNI',
-    source: 'https://www.slov-lex.sk/ezbierky/pravne-predpisy/SK/ZZ/2009/8/',
+    source: 'https://www.slov-lex.sk/ezbierky/pravne-predpisy/SK/ZZ/2009/8/20260101/', // časová verzia platná 01.01.2026 (overiť aktuálnu k 01.12.2026)
     section: '§ 91 ods. 4 zákona č. 8/2009 Z. z.',
     effectiveFrom: '2009-02-01',
     trigger: 'Dôvodné podozrenie → nariadené psychiatrické vyšetrenie rozhodnutím',
@@ -117,7 +117,7 @@ export const LEGAL_RULES: LegalRule[] = [
   },
   {
     id: 'ZR-92-3B-OPAKOVANIE-5ROKOV',
-    source: 'https://www.slov-lex.sk/ezbierky/pravne-predpisy/SK/ZZ/2009/8/',
+    source: 'https://www.slov-lex.sk/ezbierky/pravne-predpisy/SK/ZZ/2009/8/20260101/', // časová verzia platná 01.01.2026 (overiť aktuálnu k 01.12.2026)
     section: '§ 92 ods. 3 písm. b) zákona č. 8/2009 Z. z.',
     effectiveFrom: '2009-02-01',
     trigger: 'Dve kvalifikované alkohol/drogové konania alebo odmietnutia v priebehu 5 rokov',
@@ -128,7 +128,7 @@ export const LEGAL_RULES: LegalRule[] = [
   },
   {
     id: 'ZR-92-8B-NAVRAT-PO-ODOBRATI',
-    source: 'https://www.slov-lex.sk/ezbierky/pravne-predpisy/SK/ZZ/2009/8/',
+    source: 'https://www.slov-lex.sk/ezbierky/pravne-predpisy/SK/ZZ/2009/8/20260101/', // časová verzia platná 01.01.2026 (overiť aktuálnu k 01.12.2026)
     section: '§ 92 ods. 8 písm. b) zákona č. 8/2009 Z. z.',
     effectiveFrom: '2009-02-01',
     trigger: 'Žiadosť o vrátenie oprávnenia po odobratí podľa § 92 ods. 3 písm. b)',
@@ -169,6 +169,16 @@ export function assessCase(categoryId: string, evidence: EvidenceModel): LegalAs
   const warnings: string[] = [];
   let status: AssessmentStatus = 'PASS';
   const lawyerReviewRequired = category?.legalReviewRequired ?? true;
+
+  // P0-4: GLOBÁLNA detekcia rozporných dôkazov — pred akoukoľvek kategóriovou logikou
+  if (evidence.contradictoryEvidence === true) {
+    warnings.push('Rozporné/conflictné dôkazy — výsledok vyžaduje právny review, nesmie byť ticho degradovaný');
+    status = 'NEEDS_LAWYER_REVIEW';
+  }
+  if (evidence.laboratoryResult === 'contradictory' || evidence.screeningResult === 'contradictory') {
+    warnings.push('Rozporný výsledok vyšetrenia — individuálne právne posúdenie');
+    status = 'NEEDS_LAWYER_REVIEW';
+  }
 
   if (!category) {
     return {

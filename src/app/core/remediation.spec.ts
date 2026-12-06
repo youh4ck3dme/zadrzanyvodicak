@@ -129,3 +129,27 @@ describe('Final acceptance — precedence & § 71 gate', () => {
     expect(ok.decisionDeadlineDate).toBe('2026-12-16');
   });
 });
+
+describe('P0-4 global contradictory precedence', () => {
+  it('speeding + rozporné dôkazy + kompletné inak → LAWYER_REVIEW', () => {
+    const r = assessCase('speeding', { contradictoryEvidence: true, authorityDecision: 'final_decision' });
+    expect(r.status).toBe('NEEDS_LAWYER_REVIEW');
+    expect(r.warnings.join(' ')).toContain('Rozporné');
+  });
+  it('unpaid_fine + rozporné → LAWYER_REVIEW', () => {
+    expect(assessCase('unpaid_fine', { contradictoryEvidence: true, authorityDecision: 'final_decision' }).status).toBe('NEEDS_LAWYER_REVIEW');
+  });
+  it('alcohol + rozporný lab → LAWYER_REVIEW', () => {
+    const r = assessCase('alcohol', { measuredValue: 0.5, measuredUnit: 'permille', measurementType: 'breath', laboratoryResult: 'contradictory' });
+    expect(r.status).toBe('NEEDS_LAWYER_REVIEW');
+  });
+  it('drugs + rozporné → LAWYER_REVIEW', () => {
+    expect(assessCase('drugs', { contradictoryEvidence: true }).status).toBe('NEEDS_LAWYER_REVIEW');
+  });
+  it('resetToDefault: imposedBanMonths === 0 (P0-3)', () => {
+    TestBed.configureTestingModule({});
+    // reset sa testuje cez case-state default + formulár; tu overíme default input
+    const cs = TestBed.inject(CaseState);
+    expect(cs.activeInput().imposedBanMonths).toBe(0);
+  });
+});

@@ -5,11 +5,11 @@ Všetky pravidlá v `src/app/core/legal-engine.ts` (LEGAL_RULES) používajú of
 | Pravidlo | Sekcia | Zdroj | Verzia platná od | Review |
 |---|---|---|---|---|
 | ZR-70-1-ZADRZANIE | § 70 ods. 1 z. 8/2009 Z. z. | slov-lex.sk/ezbierky/pravne-predpisy/SK/ZZ/2009/8/ (časová verzia k 01.12.2026) | 2009-02-01 | NEEDS_REVIEW — znenie overené, výklad nie |
-| ZR-70-7-ROZHODNUTIE-15DNI | § 70 ods. 7 z. 8/2009 Z. z. | rovnaký | 2009-02-01 | NEEDS_REVIEW (aplikovateľnosť lehoty podľa prípadu) |
-| ZR-71-BLOKOVA-POKUTA | § 71 ods. 1–2 z. 8/2009 Z. z. | rovnaký | 2009-02-01 | NEEDS_REVIEW — aplikovateľnosť iba pre blokové pokuty, výklad čaká |
-| ZR-22-1E-ALKOHOL | § 22 ods. 1 písm. e) z. 372/1990 Zb. | slov-lex.sk/.../SK/ZZ/1990/372/ (časová verzia k 01.12.2026) | 1990-10-01 | NEEDS_REVIEW — znenie overené, výklad nie |
-| ZR-22-1A-ODMIETNUTIE | § 22 ods. 1 písm. a) z. 372/1990 Zb. | rovnaký | 1990-10-01 | NEEDS_REVIEW — sankcia 300–1 300 €/1–5 r. podľa znenia, výklad čaká |
-| ZR-289-TZ | § 289 TZ z. 300/2005 Z. z. | slov-lex.sk/.../SK/ZZ/2005/300/ (časová verzia k 01.12.2026) | 2006-01-01 | NEEDS_REVIEW — znaky trestného činu individuálne |
+| ZR-70-7-ROZHODNUTIE-15DNI | § 70 ods. 7 z. 8/2009 Z. z. | https://www.slov-lex.sk/ezbierky/pravne-predpisy/SK/ZZ/2009/8/20260101/ | 2009-02-01 | NEEDS_REVIEW (aplikovateľnosť lehoty podľa prípadu) |
+| ZR-71-BLOKOVA-POKUTA | § 71 ods. 1–2 z. 8/2009 Z. z. | https://www.slov-lex.sk/ezbierky/pravne-predpisy/SK/ZZ/2009/8/20260101/ | 2009-02-01 | NEEDS_REVIEW — aplikovateľnosť iba pre blokové pokuty, výklad čaká |
+| ZR-22-1E-ALKOHOL | § 22 ods. 1 písm. e) z. 372/1990 Zb. | https://www.slov-lex.sk/ezbierky/pravne-predpisy/SK/ZZ/1990/372/20260101/ (časová verzia k 01.12.2026) | 1990-10-01 | NEEDS_REVIEW — znenie overené, výklad nie |
+| ZR-22-1A-ODMIETNUTIE | § 22 ods. 1 písm. a) z. 372/1990 Zb. | https://www.slov-lex.sk/ezbierky/pravne-predpisy/SK/ZZ/2009/8/20260101/ | 1990-10-01 | NEEDS_REVIEW — sankcia 300–1 300 €/1–5 r. podľa znenia, výklad čaká |
+| ZR-289-TZ | § 289 TZ z. 300/2005 Z. z. | https://www.slov-lex.sk/ezbierky/pravne-predpisy/SK/ZZ/2005/300/20260101/ (časová verzia k 01.12.2026) | 2006-01-01 | NEEDS_REVIEW — znaky trestného činu individuálne |
 | ZR-91-4-PSYCHIATER | § 91 ods. 4 z. 8/2009 Z. z. | z. 8/2009 | 2009-02-01 | NEEDS_REVIEW |
 | ZR-92-3B-OPAKOVANIE | § 92 ods. 3 písm. b) z. 8/2009 Z. z. | z. 8/2009 | 2009-02-01 | NEEDS_REVIEW |
 | ZR-92-8B-NAVRAT | § 92 ods. 8 písm. b) z. 8/2009 Z. z. | z. 8/2009 | 2009-02-01 | NEEDS_REVIEW |
@@ -18,3 +18,6 @@ Aktualizácia 2026-12-06: zdroje sú overené voči Slov-Lex časovej verzii pla
 
 ## Stav k 2026-12-06 (finálna akceptácia)
 Všetky pravidlá: zdroj = Slov-Lex časová verzia platná k 01.12.2026; VERIFIED sa už nepoužíva pre výklad — iba znenie. § 70(7), § 91(4), § 92(3)(b), § 92(8)(b) zostávajú NEEDS_REVIEW.
+
+## Poznámka k časovým verziám (P0-5)
+URL obsahujú časovú verziu 20260101 ako oficiálny formát Slov-Lex; presnú verziu platnú k 01.12.2026 musí potvrdiť právnik (NEEDS_REVIEW). Žiadne pravidlo nemá status VERIFIED pre výklad — iba lokalizáciu znenia.

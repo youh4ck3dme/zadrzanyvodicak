@@ -2,7 +2,7 @@
 
 | Oblasť | Testy | Výsledok |
 |---|---|---|
-| Legal engine (11 kategórií, evidence stavy, fail-closed) | legal-engine.spec.ts (10) | PASS 63/63 celkovo (finálne acceptance testy: precedence + § 71 evidence gate) |
+| Legal engine (11 kategórií, evidence stavy, fail-closed) | legal-engine.spec.ts (10) | PASS 68/68 celkovo (P0-1..P0-4: § 71 UI gate, reset, global contradictory precedence) |
 | DRUGS FIRST klasifikácia | drugs-first.spec.ts | PASS |
 | Regresia existujúcich dôvodov | drugs-first.spec.ts | PASS |
 | Blog / navody / seo-meta / routes | existujúce spec | PASS |

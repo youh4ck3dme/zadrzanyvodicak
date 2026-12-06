@@ -96,6 +96,28 @@ import {
               </select>
             </div>
 
+            <!-- § 71 evidence gate (P0-1) -->
+            @if (currentInput().reason === 'unpaid_fine') {
+              <div class="rounded-lg border border-[#E5E0D5] bg-[#FBF9F5] p-4 space-y-2.5">
+                <p class="text-xs font-semibold uppercase tracking-wider text-[#0F1D36]">Preukázanie režimu § 71</p>
+                <label class="flex items-center gap-2 text-xs text-slate-700">
+                  <input type="checkbox" formControlName="blockFineRegimeApplicable" (change)="onFormChange()" class="rounded border-slate-300 accent-[#0F1D36]" />
+                  <span>Potvrdzujem, že ide o blokovú pokutu podľa § 71 zákona č. 8/2009 Z. z.</span>
+                </label>
+                <label class="flex items-center gap-2 text-xs text-slate-700">
+                  <input type="checkbox" formControlName="unpaidOnSpot" (change)="onFormChange()" class="rounded border-slate-300 accent-[#0F1D36]" />
+                  <span>Pokuta nebola zaplatená na mieste</span>
+                </label>
+                <label class="block text-xs text-slate-700">
+                  Dátum právne relevantnej udalosti
+                  <input type="date" formControlName="relevantEventDate" (change)="onFormChange()" class="mt-1 w-full rounded-lg border border-[#E5E0D5] px-3 py-2 text-sm" />
+                </label>
+                @if (!liveResult().decisionDeadlineDate) {
+                  <p class="text-[11px] text-slate-500">Aplikovateľnosť režimu § 71 nebola preukázaná — lehota sa neurčuje.</p>
+                }
+              </div>
+            }
+
             <!-- Drogy — diagnostický blok (fail-closed, bez automatickej klasifikácie) -->
             @if (currentInput().reason === 'drugs') {
               <div class="rounded-lg border border-[#B45309]/40 bg-[#B45309]/5 p-4 text-xs leading-relaxed text-[#0F1D36]">
@@ -274,7 +296,7 @@ import {
                   (change)="onFormChange()"
                   class="mt-0.5 rounded border-slate-300 accent-[#0F1D36]"
                 />
-                <span>Policajt mi v potvrdení povolil dočasnú jazdu na 15 dní (§ 70 ods. 3)</span>
+                <span>Policajt mi v potvrdení výslovne povolil dočasnú jazdu (rozsah podľa potvrdenia)</span>
               </label>
 
               <label class="flex cursor-pointer items-start gap-2.5 text-xs text-slate-700">
@@ -348,13 +370,17 @@ import {
               <div class="rounded-lg border border-[#E5E0D5] bg-[#FBF9F5] p-4">
                 <div class="text-xs text-slate-500">
                   @if (currentInput().reason === 'unpaid_fine') {
-                    Lehota na úhradu pokuty bez konania (§ 71)
+                    Lehota na úhradu blokovej pokuty (§ 71) — iba ak je preukázaný režim § 71
                   } @else {
-                    Lehota na vydanie rozhodnutia o zadržaní (15 dní)
+                    Lehota na vydanie rozhodnutia o zadržaní
                   }
                 </div>
                 <div class="mt-1 font-mono-tabular text-lg font-semibold text-[#B45309]">
-                  do {{ liveResult().decisionDeadlineDate }}
+                  @if (liveResult().decisionDeadlineDate) {
+                    do {{ liveResult().decisionDeadlineDate }}
+                  } @else {
+                    Konkrétna lehota nebola z dostupných údajov určená.
+                  }
                 </div>
               </div>
 
@@ -578,6 +604,9 @@ export class CalculatorPage {
     region: new FormControl<SlovakRegion>(this.caseState.activeInput().region, {
       nonNullable: true,
     }),
+    blockFineRegimeApplicable: new FormControl<boolean>(false, { nonNullable: true }),
+    unpaidOnSpot: new FormControl<boolean>(false, { nonNullable: true }),
+    relevantEventDate: new FormControl<string>('', { nonNullable: true }),
   });
 
   readonly currentInput = signal<CalculationInput>(this.caseState.activeInput());
@@ -600,6 +629,9 @@ export class CalculatorPage {
       imposedBanMonths: Number(raw.imposedBanMonths) || 0,
       repeatOffenseIn12Months: raw.repeatOffenseIn12Months,
       region: raw.region,
+      blockFineRegimeApplicable: raw.blockFineRegimeApplicable === true,
+      unpaidOnSpot: raw.unpaidOnSpot === true,
+      relevantEventDate: raw.relevantEventDate || undefined,
     });
   }
 
@@ -631,14 +663,18 @@ export class CalculatorPage {
   resetToDefault(): void {
     const today = new Date().toISOString().slice(0, 10);
     this.calcForm.patchValue({
+      categoryId: 'alcohol',
       reason: 'alcohol',
       alcoholValue: 0.35,
       alcoholUnit: 'permille',
       retentionDate: today,
       tempDrivingAllowed: false,
-      imposedBanMonths: 12,
+      imposedBanMonths: 0, // P0-3: žiadny default zákaz
       repeatOffenseIn12Months: false,
       region: 'Bratislavský kraj',
+      blockFineRegimeApplicable: false,
+      unpaidOnSpot: false,
+      relevantEventDate: '',
     });
     this.onFormChange();
   }
