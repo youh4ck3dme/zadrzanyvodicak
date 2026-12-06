@@ -88,6 +88,7 @@ import {
                 (change)="onFormChange()"
                 class="mt-1.5 w-full rounded-lg border border-[#E5E0D5] bg-[#FBF9F5] px-3.5 py-2.5 text-sm font-medium text-[#0F1D36] focus:border-[#0F1D36] focus:outline-none"
               >
+                <option value="drugs">Drogy za volantom (THC, pervitín, kokaín, iné návykové látky)</option>
                 <option value="alcohol">Alkohol za volantom (dychová skúška / krv)</option>
                 <option value="refusal">Odmietnutie dychovej skúšky alebo lekárskeho vyšetrenia</option>
                 <option value="unpaid_fine">Nezaplatená bloková pokuta na mieste (§ 71)</option>
@@ -96,6 +97,17 @@ import {
                 <option value="execution">Exekučný príkaz na zadržanie vodičského preukazu</option>
               </select>
             </div>
+
+            <!-- Drogy — diagnostický blok (fail-closed, bez automatickej klasifikácie) -->
+            @if (currentInput().reason === 'drugs') {
+              <div class="rounded-lg border border-[#B45309]/40 bg-[#B45309]/5 p-4 text-xs leading-relaxed text-[#0F1D36]">
+                <strong>Diagnostika drogového prípadu:</strong> zaznamenajte, či bol vykonaný orientačný
+                skríningový test, odber biologického materiálu a aký je laboratórny výsledok. Pozitívny
+                orientačný test sám osebe <strong>nepreukazuje trestný čin</strong> — rozhodujúci je potvrdzujúci
+                laboratórny výsledok, lekárske vyšetrenie a preukázanie ovplyvnenia schopnosti viesť vozidlo.
+                Výsledok kalkulačky pri tomto dôvode je informatívny a vyžaduje právne posúdenie.
+              </div>
+            }
 
             <!-- Alkohol hodnoty (len ak je dôvod alcohol) -->
             @if (currentInput().reason === 'alcohol') {

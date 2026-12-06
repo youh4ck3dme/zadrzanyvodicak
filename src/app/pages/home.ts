@@ -80,6 +80,18 @@ import { SeoMeta } from '../core/seo-meta';
                   <div class="mt-4 space-y-2.5">
                     <button
                       type="button"
+                      (click)="quickStartScenario('drugs', 0)"
+                      class="flex w-full items-center justify-between rounded-lg border border-[#B45309]/40 bg-[#B45309]/5 px-4 py-3 text-left transition-colors hover:border-[#B45309]"
+                    >
+                      <div>
+                        <div class="text-sm font-semibold text-[#0F1D36]">Drogy za volantom (THC, pervitín, kokaín a iné)</div>
+                        <div class="text-xs text-slate-600">Skríningový/lab. výsledok · § 70 + § 289 TZ · Nutné právne posúdenie</div>
+                      </div>
+                      <mat-icon class="text-[#B45309]">arrow_forward</mat-icon>
+                    </button>
+
+                    <button
+                      type="button"
                       (click)="quickStartScenario('alcohol', 0.35)"
                       class="flex w-full items-center justify-between rounded-lg border border-[#E5E0D5] bg-[#FBF9F5] px-4 py-3 text-left transition-colors hover:border-[#0F1D36]"
                     >

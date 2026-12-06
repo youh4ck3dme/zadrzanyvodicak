@@ -131,7 +131,25 @@ export class CaseState {
     let recommendedDocumentId: DocumentTemplateId = 'return_after_ban_70';
     let summaryAdvice = '';
 
-    if (input.reason === 'unpaid_fine') {
+    if (input.reason === 'drugs') {
+      // DRUGS FIRST: pozitívny orientačný test NESMIE automaticky znamenať trestný čin.
+      // Klasifikácia závisí od laboratórneho výsledku, lekárskeho vyšetrenia a preukázania ovplyvnenia.
+      classification = 'administrativne_zadrzanie';
+      classificationTitle = 'Podozrenie z vedenia vozidla pod vplyvom návykovej látky — nutné právne posúdenie';
+      legalSection = '§ 70 zákona č. 8/2009 Z. z. (zadržanie); § 289 TZ č. 300/2005 Z. z. (potenciálne trestné konanie)';
+      severityLevel = 'high';
+      fineRangeEur = 'Závisí od výsledku konania — priestupok alebo trestný čin (nerozhodujeme tu)';
+      banRangeText = 'Závisí od právoplatného rozhodnutia — neurčujeme ju odhadom';
+      estimatedBanMonths = input.imposedBanMonths > 0 ? input.imposedBanMonths : 0;
+      requiresPsychEvaluation = true;
+      requiresMedicalExam = true;
+      requiresExpertCounseling = true;
+      requiresDrivingSchoolRetest = false;
+      requiresLawyerReview = true;
+      recommendedDocumentId = 'appeal_retention_decision_70';
+      summaryAdvice =
+        'Pozitívny orientačný (skríningový) test sám osebe nepreukazuje trestný čin — rozhodujúci je potvrdzujúci laboratórny výsledok, lekárske vyšetrenie a preukázanie ovplyvnenia. Odmietnutie vyšetrenia posudzujeme individuálne. Dôrazne odporúčame dopravného advokáta a sledovanie lehôt konania. Toto je informatívny výpočet, nie právne rozhodnutie.';
+    } else if (input.reason === 'unpaid_fine') {
       classification = 'administrativne_zadrzanie';
       classificationTitle = 'Prechodné zadržanie pre nezaplatenú blokovú pokutu (§ 71)';
       legalSection = '§ 71 ods. 1 a 2 zákona č. 8/2009 Z. z. o cestnej premávke';
