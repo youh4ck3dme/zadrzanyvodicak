@@ -405,3 +405,70 @@ describe('P0 evidence provenance — client cannot self-verify', () => {
     expect(sanitizeEvidenceSourceStatus(undefined)).toBe('unknown');
   });
 });
+
+describe('PHASE 2 security — tampered persisted/imported state cannot self-verify (§ 91(4) provenance)', () => {
+  const STORAGE_KEY = 'zadrzanyvodicak_case_state_v1';
+  // Kompletný § 91(4) vstup, ktorý by produkoval 30-dňový termín, keby klient mohol nastaviť document_verified
+  const tamperedInput: CalculationInput = base('medical_psych', {
+    examOrderedByAuthority: true,
+    authorityDecisionRef: 'PZ-1/2026',
+    authorityDecisionDate: '2026-11-20',
+    decisionDeliveredAt: '2026-12-01',
+    evidenceSourceStatus: 'document_verified', // útočník/používateľ cez localStorage alebo import JSON
+  });
+
+  function freshCaseState(): CaseState {
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({});
+    return TestBed.inject(CaseState);
+  }
+
+  beforeEach(() => window.localStorage.clear());
+  afterEach(() => window.localStorage.clear());
+
+  it('manipulovaný localStorage (document_verified) po reštarte → examDate ostáva null', () => {
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      activeInput: tamperedInput,
+      lastResult: { estimatedBanMonths: 0 },
+      timeline: [],
+    }));
+    const cs = freshCaseState(); // konštruktor načíta loadFromStorage()
+    expect(cs.state().activeInput.evidenceSourceStatus).toBe('document_verified'); // surový stav môže byť čokoľvek…
+    const r = cs.evaluateCalculation(cs.state().activeInput); // …ale výpočet musí fail-closed
+    expect(r.generatedTimeline.find((t) => t.id === 'step-3-exams')?.dueDate ?? null).toBeNull();
+  });
+
+  it('manipulovaný import JSON (document_verified) → importCaseJson prijme, ale výpočet nedá termín', () => {
+    const cs = freshCaseState();
+    const tamperedJson = JSON.stringify({
+      activeInput: tamperedInput,
+      lastResult: { estimatedBanMonths: 0 },
+      timeline: [],
+    });
+    expect(cs.importCaseJson(tamperedJson)).toBe(true);
+    const r = cs.evaluateCalculation(cs.state().activeInput);
+    expect(r.generatedTimeline.find((t) => t.id === 'step-3-exams')?.dueDate ?? null).toBeNull();
+  });
+
+  it('export → tamper → import roundtrip: žiadny 30-dňový termín z nedôveryhodného zdroja', () => {
+    const cs1 = freshCaseState();
+    const exported = JSON.parse(cs1.exportCaseJson());
+    exported.activeInput = tamperedInput;
+    const cs2 = freshCaseState();
+    expect(cs2.importCaseJson(JSON.stringify(exported))).toBe(true);
+    const r = cs2.evaluateCalculation(cs2.state().activeInput);
+    expect(r.generatedTimeline.find((t) => t.id === 'step-3-exams')?.dueDate ?? null).toBeNull();
+    // § 71 gate nezávisí od evidenceSourceStatus, ale nesmie sa aktivovať bez vlastných dôkazov
+    expect(r.decisionDeadlineDate).toBeNull();
+  });
+
+  it('negatívna kontrola: user_declared so všetkými dátumami → tiež null (žiadny serverový dôkaz neexistuje)', () => {
+    const cs = freshCaseState();
+    const r = cs.evaluateCalculation(base('medical_psych', {
+      examOrderedByAuthority: true, authorityDecisionRef: 'PZ-1/2026',
+      authorityDecisionDate: '2026-11-20', decisionDeliveredAt: '2026-12-01',
+      evidenceSourceStatus: 'user_declared',
+    }));
+    expect(r.generatedTimeline.find((t) => t.id === 'step-3-exams')?.dueDate ?? null).toBeNull();
+  });
+});
