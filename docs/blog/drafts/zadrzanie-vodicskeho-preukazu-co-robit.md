@@ -12,7 +12,7 @@ coverImage: "/banners/og-zadrzanyvodicak.png"
 
 # Zadržanie vodičského preukazu: čo robiť a aké máte možnosti?
 
-Ak vám polícia zadržala vodičský preukaz, najskôr si overte presný dôvod a podmienky uvedené v potvrdení. Podľa § 70 zákona č. 8/2009 Z. z. môže policajt za zákonných podmienok zadržať preukaz priamo pri kontrole. **Po zadržaní spravidla nesmiete viesť motorové vozidlo; výnimkou je výslovné povolenie ďalšej jazdy uvedené v potvrdení.** Pri zadržaní podľa § 70 ods. 4 môže byť taká jazda povolená najviac na 15 dní, iba ak nebude ohrozená bezpečnosť alebo plynulosť cestnej premávky a iba na území Slovenskej republiky.
+Ak vám polícia zadržala vodičský preukaz, najskôr si overte presný dôvod a podmienky uvedené v potvrdení. Podľa § 70 zákona č. 8/2009 Z. z. môže policajt za zákonných podmienok zadržať preukaz priamo pri kontrole. **Po zadržaní spravidla nesmiete viesť motorové vozidlo; výnimkou je výslovné povolenie ďalšej jazdy uvedené v potvrdení.** Pri zadržaní podľa § 70 ods. 4 môže byť taká jazda povolená najviac na 15 dní (výnimky § 70 ods. 7 písm. a)–e); nejde o automatické vrátenie, iba ak nebude ohrozená bezpečnosť alebo plynulosť cestnej premávky a iba na území Slovenskej republiky.
 
 ## Čo urobiť hneď na mieste
 
@@ -23,7 +23,7 @@ Ak vám polícia zadržala vodičský preukaz, najskôr si overte presný dôvod
 
 ## Čo prebieha ďalej
 
-Podľa § 70 ods. 4 policajt bezodkladne vydá potvrdenie a najneskôr nasledujúci pracovný deň zašle zadržaný preukaz orgánu Policajného zboru príslušnému podľa miesta, kde sa skutok stal. Pri zadržaní podľa § 70 ods. 1 orgán Policajného zboru podľa § 70 ods. 7 vydá rozhodnutie o zadržaní do 15 dní odo dňa zadržania. Zákon zároveň ukladá orgánu, ktorý vo veci koná, priebežne skúmať, či dôvody zadržania naďalej trvajú; ak nie sú alebo pominuli, preukaz sa musí bezodkladne vrátiť (§ 70 ods. 6).
+Podľa § 70 ods. 4 policajt bezodkladne vydá potvrdenie a najneskôr nasledujúci pracovný deň zašle zadržaný preukaz orgánu Policajného zboru príslušnému podľa miesta, kde sa skutok stal. Pri zadržaní podľa § 70 ods. 1 orgán Policajného zboru podľa § 70 ods. 7 vydá rozhodnutie o zadržaní do 15 dní (výnimky § 70 ods. 7 písm. a)–e); nejde o automatické vrátenie (s výnimkami podľa § 70 ods. 7 písm. a)–e) — uplynutie lehoty nevracia preukaz automaticky odo dňa zadržania. Zákon zároveň ukladá orgánu, ktorý vo veci koná, priebežne skúmať, či dôvody zadržania naďalej trvajú; ak nie sú alebo pominuli, preukaz sa musí bezodkladne vrátiť (§ 70 ods. 6).
 
 Pri osobitnom zadržaní pre nezaplatenú blokovú pokutu sa uplatňuje § 71, ktorý má vlastné podmienky a lehoty. Nemožno ho zamieňať so všeobecným postupom podľa § 70.
 
@@ -39,7 +39,7 @@ Pri osobitnom zadržaní pre nezaplatenú blokovú pokutu sa uplatňuje § 71, k
 
 **Je jazda počas zadržania vždy trestným činom?** Nie. Jazda počas zadržania môže napĺňať skutkovú podstatu priestupku; právne následky závisia aj od toho, či vodič mal platné oprávnenie, povolenú jazdu alebo mu bol uložený zákaz činnosti. Konkrétny prípad treba posúdiť podľa príslušných ustanovení.
 
-**Ako dlho to trvá?** Závisí od dôvodu a procesného režimu. Pri bežnom postupe podľa § 70 ods. 7 je zákonná lehota na vydanie rozhodnutia 15 dní od zadržania; nejde však o všeobecnú lehotu, po ktorej sa preukaz automaticky vracia.
+**Ako dlho to trvá?** Závisí od dôvodu a procesného režimu. Pri bežnom postupe podľa § 70 ods. 7 je zákonná lehota na vydanie rozhodnutia 15 dní (výnimky § 70 ods. 7 písm. a)–e); nejde o automatické vrátenie od zadržania; nejde však o všeobecnú lehotu, po ktorej sa preukaz automaticky vracia.
 
 ## Zdroje a právne referencie
 

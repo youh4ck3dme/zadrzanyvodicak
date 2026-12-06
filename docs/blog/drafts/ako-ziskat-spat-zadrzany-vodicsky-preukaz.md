@@ -29,7 +29,7 @@ Pri rozhodnutí o zadržaní podľa § 70 ods. 7 je potrebné sledovať poučeni
 
 ## Časté chyby
 
-- predpoklad, že preukaz sa vráti automaticky po uplynutí 15 dní;
+- predpoklad, že preukaz sa vráti automaticky po uplynutí 15 dní (výnimky § 70 ods. 7 písm. a)–e); nejde o automatické vrátenie;
 - zamieňanie zadržania fyzického preukazu so zákazom činnosti alebo odobratím vodičského oprávnenia;
 - jazda napriek zákazu alebo bez výslovného povolenia ďalšej jazdy;
 - podanie žiadosti nesprávnemu orgánu;
