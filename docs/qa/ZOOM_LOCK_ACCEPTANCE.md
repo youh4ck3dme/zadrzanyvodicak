@@ -26,10 +26,10 @@
 | `bun run verify` | PASS | All repository integrity checks passed |
 | `bun run verify:dist` | PASS | All prerendered route/SEO regression checks passed |
 | `git diff --check` | PASS | No whitespace errors |
-| `bun run lint` | FAIL (pre-existing) | `src/app/core/blog.ts:1:32` unused `inject`; file is outside this change |
+| `bun run lint` | PASS | Removed the unused `inject` import from `src/app/core/blog.ts` |
 | Playwright E2E | NOT AVAILABLE | No Playwright configuration or dependency in repository |
 
-The first test run was executed concurrently with a production build and produced three 5-second test timeouts. The test suite was rerun after the build process was stopped; the isolated rerun passed 28/28.
+The first test run was executed concurrently with a production build and produced three 5-second test timeouts. The test suite was rerun after the build process was stopped; the isolated rerun passed 28/28. After removing the unrelated unused import flagged by lint, lint and the complete 28-test suite were run again and both passed.
 
 Production build emitted existing warnings: initial bundle exceeds the configured 550 kB warning budget (1.00 MB total), and Firebase Firestore's `@grpc/grpc-js` / `@grpc/proto-loader` dependencies are CommonJS. Build nevertheless completed successfully.
 
@@ -46,6 +46,6 @@ CSS `touch-action` support and browser-level gesture handling vary, especially a
 
 **Implementation:** COMPLETE in this working branch.
 
-**Automated checks:** PASS except the repository-wide lint check, which reports the unrelated existing unused import noted above. Playwright and physical-device gesture tests remain unverified.
+**Automated checks:** lint PASS; unit tests 28/28 PASS; zoom/integrity/distribution checks PASS. Playwright and physical-device gesture tests remain unverified.
 
 **Production:** NOT DEPLOYED.
