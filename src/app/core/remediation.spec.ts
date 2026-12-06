@@ -1,0 +1,262 @@
+import { TestBed } from '@angular/core/testing';
+import { CaseState } from './case-state';
+import { CalculationInput } from './legal-data';
+import { assessCase } from './legal-engine';
+import { isValidDateOnly } from './legal-data';
+import { DIAGNOSTIC_CATEGORIES } from './categories';
+
+function base(reason: CalculationInput['reason'], extra: Partial<CalculationInput> = {}): CalculationInput {
+  return {
+    reason, alcoholValue: 0, alcoholUnit: 'permille', retentionDate: '2026-12-01',
+    tempDrivingAllowed: true, imposedBanMonths: 0, repeatOffenseIn12Months: false,
+    region: 'Bratislavský kraj', ...extra,
+  };
+}
+
+describe('P0 remediation — regresia', () => {
+  let cs: CaseState;
+  beforeEach(() => {
+    TestBed.configureTestingModule({});
+    cs = TestBed.inject(CaseState);
+  });
+
+  it('žiadny default zákaz (žiadne 12/8/2 mesiace bez rozhodnutia)', () => {
+    for (const reason of ['drugs', 'alcohol', 'refusal', 'serious_offense', 'medical_psych', 'execution'] as const) {
+      const r = cs.evaluateCalculation(base(reason, reason === 'alcohol' ? { alcoholValue: 0.35 } : {}));
+      expect(r.estimatedBanMonths).toBe(0);
+    }
+  });
+
+  it('žiadny half-ban bez právoplatného rozhodnutia a začiatku sankcie', () => {
+    const r = cs.evaluateCalculation(base('serious_offense', { imposedBanMonths: 24 }));
+    expect(r.halfBanDate).toBeNull();
+    const r2 = cs.evaluateCalculation(base('serious_offense', { imposedBanMonths: 24, finalDecision: true, sanctionCommencedAt: '2026-12-01' }));
+    expect(r2.halfBanDate).not.toBeNull();
+  });
+
+  it('žiadna univerzálna 15-dňová lehota (iba § 71 bloková pokuta)', () => {
+    expect(cs.evaluateCalculation(base('serious_offense')).decisionDeadlineDate).toBeNull();
+    expect(cs.evaluateCalculation(base('unpaid_fine')).decisionDeadlineDate).toBeNull(); // bez § 71 evidence gate null
+    expect(cs.evaluateCalculation(base('unpaid_fine', { blockFineRegimeApplicable: true, unpaidOnSpot: true, relevantEventDate: '2026-12-01' })).decisionDeadlineDate).not.toBeNull();
+  });
+
+  it('žiadna automatická klasifikácia alkoholu podľa čísla', () => {
+    const low = cs.evaluateCalculation(base('alcohol', { alcoholValue: 0.3 }));
+    const high = cs.evaluateCalculation(base('alcohol', { alcoholValue: 1.5 }));
+    expect(high.classification).not.toBe('trestny_cin');
+    expect(low.classification).not.toBe('trestny_cin');
+  });
+
+  it('11 kategórií = 11 unikátnych ID, výber zachová identitu', () => {
+    const ids = DIAGNOSTIC_CATEGORIES.map((c) => c.id);
+    expect(new Set(ids).size).toBe(11);
+    for (const id of ids) {
+      expect(assessCase(id, {}).categoryId).toBe(id);
+    }
+  });
+
+  it('rozporné dôkazy nie sú potlačené chýbajúcimi info (precedencia)', () => {
+    const r = assessCase('drugs', { screeningResult: 'positive', laboratoryResult: 'contradictory' });
+    expect(r.status).toBe('NEEDS_LAWYER_REVIEW');
+  });
+
+  it('fyzický preukaz ≠ oprávnenie (oddelené dimenzie)', () => {
+    const r = assessCase('unpaid_fine', { authorityDecision: 'final_decision' });
+    expect(r.dimensions.physicalLicenceStatus).not.toBe(r.dimensions.drivingEntitlementStatus);
+  });
+});
+
+describe('P0 final blockers', () => {
+  it('default input má imposedBanMonths = 0 (žiadny default zákaz)', () => {
+    TestBed.configureTestingModule({});
+    const cs = TestBed.inject(CaseState);
+    expect(cs.activeInput().imposedBanMonths).toBe(0);
+  });
+
+  it('kategória s povinným právnym review nikdy nedá PASS ani pri kompletných dôkazoch', () => {
+    const r = assessCase('drugs', {
+      screeningResult: 'positive', laboratoryResult: 'positive', substanceGroup: 'THC',
+      medicalExamResult: 'positive', impairmentAssessed: true, authorityDecision: 'final_decision', decisionFinal: true,
+    });
+    expect(r.status).toBe('NEEDS_LAWYER_REVIEW');
+  });
+
+  it('PASS iba pri kategórii bez povinného reviewu a kompletných dôkazoch', () => {
+    const r = assessCase('unpaid_fine', { authorityDecision: 'final_decision', decisionFinal: true, blockFineRegimeApplicable: true, unpaidOnSpot: true, relevantEventDate: '2026-12-01' });
+    expect(r.status).toBe('PASS');
+  });
+
+  it('žiadna 15-dňová lehota pri unrelated kategóriách', () => {
+    const cs = TestBed.inject(CaseState);
+    for (const reason of ['drugs', 'alcohol', 'refusal', 'serious_offense', 'medical_psych', 'execution'] as const) {
+      expect(cs.evaluateCalculation(base(reason)).decisionDeadlineDate).toBeNull();
+    }
+  });
+
+  it('žiadne automatické lekárske/psych povinnosti v drugs vetve', () => {
+    const cs = TestBed.inject(CaseState);
+    const r = cs.evaluateCalculation(base('drugs', { finalDecision: true, medicalExamStatus: 'positive' }));
+    expect(r.requiresPsychEvaluation).toBe(false);
+    expect(r.requiresMedicalExam).toBe(false);
+  });
+});
+
+describe('Final acceptance — precedence & § 71 gate', () => {
+  it('povinný review + chýbajúce dôkazy → NEEDS_LAWYER_REVIEW (review neprebije chýbajúce)', () => {
+    expect(assessCase('drugs', {}).status).toBe('NEEDS_LAWYER_REVIEW');
+  });
+  it('povinný review + kompletné dôkazy → NEEDS_LAWYER_REVIEW', () => {
+    const r = assessCase('drugs', { screeningResult: 'positive', laboratoryResult: 'positive', impairmentAssessed: true });
+    expect(r.status).toBe('NEEDS_LAWYER_REVIEW');
+  });
+  it('rozporné dôkazy + chýbajúce → NEEDS_LAWYER_REVIEW', () => {
+    const r = assessCase('drugs', { screeningResult: 'positive', laboratoryResult: 'contradictory' });
+    expect(r.status).toBe('NEEDS_LAWYER_REVIEW');
+  });
+  it('bez povinného reviewu + chýbajúce → NEEDS_MORE_INFORMATION', () => {
+    expect(assessCase('speeding', {}).status).toBe('NEEDS_MORE_INFORMATION');
+  });
+  it('bez povinného reviewu + kompletné → PASS', () => {
+    expect(assessCase('unpaid_fine', { authorityDecision: 'final_decision', decisionFinal: true, blockFineRegimeApplicable: true, unpaidOnSpot: true, relevantEventDate: '2026-12-01' }).status).toBe('PASS');
+  });
+
+  it('§ 71: bez evidence → null; s false → null; s potvrdeným režimom a dátumom → lehota', () => {
+    const cs = TestBed.inject(CaseState);
+    expect(cs.evaluateCalculation(base('unpaid_fine')).decisionDeadlineDate).toBeNull();
+    expect(cs.evaluateCalculation(base('unpaid_fine', { blockFineRegimeApplicable: false })).decisionDeadlineDate).toBeNull();
+    const ok = cs.evaluateCalculation(base('unpaid_fine', {
+      blockFineRegimeApplicable: true, unpaidOnSpot: true, relevantEventDate: '2026-12-01',
+    }));
+    expect(ok.decisionDeadlineDate).toBe('2026-12-16');
+  });
+});
+
+describe('P0-4 global contradictory precedence', () => {
+  it('speeding + rozporné dôkazy + kompletné inak → LAWYER_REVIEW', () => {
+    const r = assessCase('speeding', { contradictoryEvidence: true, authorityDecision: 'final_decision' });
+    expect(r.status).toBe('NEEDS_LAWYER_REVIEW');
+    expect(r.warnings.join(' ')).toContain('Rozporné');
+  });
+  it('unpaid_fine + rozporné → LAWYER_REVIEW', () => {
+    expect(assessCase('unpaid_fine', { contradictoryEvidence: true, authorityDecision: 'final_decision' }).status).toBe('NEEDS_LAWYER_REVIEW');
+  });
+  it('alcohol + rozporný lab → LAWYER_REVIEW', () => {
+    const r = assessCase('alcohol', { measuredValue: 0.5, measuredUnit: 'permille', measurementType: 'breath', laboratoryResult: 'contradictory' });
+    expect(r.status).toBe('NEEDS_LAWYER_REVIEW');
+  });
+  it('drugs + rozporné → LAWYER_REVIEW', () => {
+    expect(assessCase('drugs', { contradictoryEvidence: true }).status).toBe('NEEDS_LAWYER_REVIEW');
+  });
+  it('resetToDefault: imposedBanMonths === 0 (P0-3)', () => {
+    TestBed.configureTestingModule({});
+    // reset sa testuje cez case-state default + formulár; tu overíme default input
+    const cs = TestBed.inject(CaseState);
+    expect(cs.activeInput().imposedBanMonths).toBe(0);
+  });
+});
+
+describe('Targeted verification — § 71 timeline & PASS gate', () => {
+  it('§ 71 timeline bez evidence → žiadny 15-dňový krok ani bezodkladné vrátenie', () => {
+    const cs = TestBed.inject(CaseState);
+    const r = cs.evaluateCalculation(base('unpaid_fine'));
+    expect(r.decisionDeadlineDate).toBeNull();
+    const titles = r.generatedTimeline.map((t) => t.title).join(' ');
+    expect(titles).toContain('nebola preukázaná');
+    expect(titles).not.toContain('15-dňovej lehote');
+  });
+  it('§ 71 s false evidence → null deadline', () => {
+    const cs = TestBed.inject(CaseState);
+    const r = cs.evaluateCalculation(base('unpaid_fine', { blockFineRegimeApplicable: false, unpaidOnSpot: true, relevantEventDate: '2026-12-01' }));
+    expect(r.decisionDeadlineDate).toBeNull();
+  });
+  it('engine: unpaid_fine bez § 71 evidence nikdy PASS', () => {
+    expect(assessCase('unpaid_fine', { authorityDecision: 'final_decision' }).status).toBe('NEEDS_MORE_INFORMATION');
+    expect(assessCase('unpaid_fine', { blockFineRegimeApplicable: true, unpaidOnSpot: false }).status).toBe('NEEDS_MORE_INFORMATION');
+    expect(assessCase('unpaid_fine', { blockFineRegimeApplicable: true, unpaidOnSpot: true, relevantEventDate: 'not-a-date' }).status).toBe('NEEDS_MORE_INFORMATION');
+    expect(assessCase('unpaid_fine', { blockFineRegimeApplicable: true, unpaidOnSpot: true, relevantEventDate: '2026-12-01' }).status).toBe('PASS');
+  });
+});
+
+describe('Date integrity + timeline urgency (final)', () => {
+  it('isValidDateOnly: odmieta neplatné, akceptuje skokový deň', () => {
+    for (const bad of ['2026-02-31', '2026-13-01', '2026-00-01', '', '2026-12-01T10:00:00', '01.12.2026', '2026-12-1']) {
+      expect(isValidDateOnly(bad)).toBe(false);
+    }
+    expect(isValidDateOnly('2026-12-01')).toBe(true);
+    expect(isValidDateOnly('2024-02-29')).toBe(true);
+    expect(isValidDateOnly('2026-02-29')).toBe(false);
+  });
+
+  it('§ 71 neplatný dátum → žiadna lehota', () => {
+    const cs = TestBed.inject(CaseState);
+    const r = cs.evaluateCalculation(base('unpaid_fine', { blockFineRegimeApplicable: true, unpaidOnSpot: true, relevantEventDate: '2026-02-31' }));
+    expect(r.decisionDeadlineDate).toBeNull();
+  });
+
+  it('bežné zadržanie bez evidence → žiadny urgent krok s null dueDate', () => {
+    const cs = TestBed.inject(CaseState);
+    const r = cs.evaluateCalculation(base('serious_offense'));
+    for (const t of r.generatedTimeline) {
+      if (t.dueDate === null) expect(t.status).not.toBe('urgent');
+    }
+  });
+
+  it('engine statusy: žiadny VERIFIED, povolené len TEXT_VERIFIED/INTERPRETATION_REVIEWED/NEEDS_REVIEW/SOURCE_UNVERIFIED', async () => {
+    const { LEGAL_RULES } = await import('./legal-engine');
+    const allowed = ['TEXT_VERIFIED', 'INTERPRETATION_REVIEWED', 'NEEDS_REVIEW', 'SOURCE_UNVERIFIED'];
+    for (const r of LEGAL_RULES) expect(allowed).toContain(r.reviewStatus);
+  });
+});
+
+describe('Register consistency (final patch)', () => {
+  it('každá LEGAL_RULES položka má kompletnú oficiálnu URL', async () => {
+    const { LEGAL_RULES } = await import('./legal-engine');
+    for (const r of LEGAL_RULES) {
+      expect(r.source).toMatch(/^https:\/\/static\.slov-lex\.sk\/static\/SK\/ZZ\/\d{4}\/\d+\/\d{8}\.print\.html$/);
+    }
+  });
+  it('§ 22(1)(a) smeruje na zákon 372/1990, nie 8/2009', async () => {
+    const { LEGAL_RULES } = await import('./legal-engine');
+    const refusal = LEGAL_RULES.find((r) => r.id === 'ZR-22-1A-ODMIETNUTIE')!;
+    expect(refusal.section).toContain('372/1990');
+    expect(refusal.source).toContain('/1990/372/');
+  });
+  it('register URL zodpovedajú engine URL (konštantná kontrola)', async () => {
+    const { LEGAL_RULES } = await import('./legal-engine');
+    // očakávané kompletné URL v registri (docs/legal/LEGAL_SOURCE_REGISTER.md) — kontrola driftu
+    const expected = new Set([
+      'https://static.slov-lex.sk/static/SK/ZZ/2009/8/20261201.print.html',
+      'https://static.slov-lex.sk/static/SK/ZZ/1990/372/20260901.print.html',
+      'https://static.slov-lex.sk/static/SK/ZZ/2005/300/20260818.print.html',
+    ]);
+    for (const r of LEGAL_RULES) expect(expected.has(r.source)).toBe(true);
+  });
+  it('žiadna zastaraná VERIFIED sémantika (engine)', async () => {
+    const { LEGAL_RULES } = await import('./legal-engine');
+    for (const r of LEGAL_RULES) expect(r.reviewStatus).not.toBe('VERIFIED');
+  });
+  it('timeline neuvádza nepodloženú § 70 lehotu', () => {
+    const cs = TestBed.inject(CaseState);
+    const r = cs.evaluateCalculation(base('serious_offense'));
+    const basis = r.generatedTimeline.map((t) => t.legalBasis).join(' ');
+    expect(basis).not.toMatch(/§ 70 ods\. 4/);
+    expect(r.decisionDeadlineDate).toBeNull();
+  });
+});
+
+describe('P0 return-date inference', () => {
+  it('žiadny odvodený koniec zákazu bez final decision/začiatku/dĺžky', () => {
+    const cs = TestBed.inject(CaseState);
+    for (const extra of [{}, { finalDecision: true }, { sanctionCommencedAt: '2026-12-01' }, { imposedBanMonths: 12 }]) {
+      const r = cs.evaluateCalculation(base('serious_offense', extra));
+      const ret = r.generatedTimeline.find((t) => t.id === 'step-5-return');
+      expect(ret?.dueDate ?? null).toBeNull();
+    }
+  });
+  it('plné fakty → koniec zákazu sa vypočíta zo začiatku sankcie', () => {
+    const cs = TestBed.inject(CaseState);
+    const r = cs.evaluateCalculation(base('serious_offense', { imposedBanMonths: 12, finalDecision: true, sanctionCommencedAt: '2026-12-01' }));
+    const ret = r.generatedTimeline.find((t) => t.id === 'step-5-return');
+    expect(ret?.dueDate).toBe('2027-12-01');
+  });
+});

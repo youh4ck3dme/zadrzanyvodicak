@@ -1,4 +1,5 @@
 export type RetentionReason =
+  | 'drugs'
   | 'alcohol'
   | 'refusal'
   | 'unpaid_fine'
@@ -18,6 +19,8 @@ export type SlovakRegion =
   | 'Prešovský kraj'
   | 'Košický kraj';
 
+export type EvidenceStatus = 'not_done' | 'positive' | 'negative' | 'contradictory' | 'pending';
+
 export interface CalculationInput {
   reason: RetentionReason;
   alcoholValue: number; // e.g., 0.35 permille or mg/l
@@ -27,6 +30,20 @@ export interface CalculationInput {
   imposedBanMonths: number; // 0 if not yet imposed
   repeatOffenseIn12Months: boolean;
   region: SlovakRegion;
+  // Phase 1.1 — explicitný stav dôkazov (voliteľné, spätná kompatibilita zachovaná)
+  drugScreening?: EvidenceStatus;
+  drugLabResult?: EvidenceStatus;
+  substanceGroup?: string;
+  medicalExamStatus?: EvidenceStatus;
+  refusalOfExam?: boolean;
+  proceedingType?: 'none' | 'administrative' | 'criminal' | 'pending';
+  finalDecision?: boolean;
+  sanctionCommencedAt?: string; // YYYY-MM-DD — začiatok sankcie podľa rozhodnutia
+  categoryId?: string; // P0: identita diagnostickej kategórie (11 kategórií)
+  // § 71 evidence gate: 15-dňová lehota iba ak je preukázaný osobitný režim blokovej pokuty
+  blockFineRegimeApplicable?: boolean; // § 71 sa skutočne aplikuje
+  unpaidOnSpot?: boolean; // pokuta nebola zaplatená na mieste
+  relevantEventDate?: string; // právne relevantný dátum udalosti (YYYY-MM-DD)
 }
 
 export interface CostItem {
@@ -42,7 +59,7 @@ export interface TimelineStep {
   order: number;
   title: string;
   legalBasis: string;
-  dueDate: string; // YYYY-MM-DD or descriptive
+  dueDate: string | null; // YYYY-MM-DD, null = neurčené
   description: string;
   status: 'pending' | 'done' | 'urgent';
   actionLink?: string;
@@ -58,7 +75,7 @@ export interface CalculationResult {
   banRangeText: string;
   estimatedBanMonths: number;
   halfBanDate: string | null;
-  decisionDeadlineDate: string;
+  decisionDeadlineDate: string | null;
   tempDrivingExpiryDate: string | null;
   requiresPsychEvaluation: boolean;
   requiresMedicalExam: boolean;
@@ -279,7 +296,7 @@ export const DOCUMENT_TEMPLATES: DocumentTemplateMeta[] = [
     categoryLabel: 'Podanie s odporúčanou kontrolou advokáta',
     requiresLawyerWarning: true,
     shortDescription:
-      'Štruktúrovaný návrh odvolania v 15-dňovej zákonnej lehote proti rozhodnutiu orgánu Policajného zboru o zadržaní vodičského preukazu.',
+      'Štruktúrovaný návrh odvolania v zákonnej lehote proti rozhodnutiu orgánu Policajného zboru o zadržaní vodičského preukazu (lehota podľa príslušného predpisu od doručenia).',
     whenToUse:
       'Ak nesúhlasíte s dôvodmi zadržania uvedenými v rozhodnutí dopravného inšpektorátu, alebo ak pominuli zákonné dôvody na ďalšie zadržiavanie preukazu.',
     attachmentsRequired: [
@@ -503,7 +520,7 @@ export const SECOND_START_CHECKLIST: SecondStartChecklistItem[] = [
     title: 'Skontrolujte potvrdenie o zadržaní vodičského preukazu',
     timeframe: 'Ihneď po kontrole',
     description:
-      'Policajt je povinný vydať vám písomné potvrdenie na mieste. Overte, či je v ňom zaškrtnuté povolenie na ďalšiu jazdu (najviac na 15 dní a len na území SR). Ak povolenie udelené nie je, nesmiete pokračovať v jazde.',
+      'Policajt je povinný vydať vám písomné potvrdenie na mieste. Overte, či je v ňom zaškrtnuté povolenie na ďalšiu jazdu (rozsah podľa potvrdenia a zákona). Ak povolenie udelené nie je, nesmiete pokračovať v jazde.',
     legalNote: '§ 70 ods. 2 a 3 zákona č. 8/2009 Z. z.',
   },
   {
@@ -530,7 +547,7 @@ export const SECOND_START_CHECKLIST: SecondStartChecklistItem[] = [
     title: 'Sledujte poštovú schránku alebo e-Schránku (Slovensko.sk)',
     timeframe: '1. až 15. deň',
     description:
-      'Dopravný inšpektorát spravidla do 15 dní vydá rozhodnutie o zadržaní vodičského preukazu. Nepreberanie zásielok nepomáha — uplatňuje sa fikcia doručenia a plynie 15-dňová lehota na prípadné odvolanie.',
+      'O rozhodnutí o zadržaní rozhoduje príslušný orgán v zákonnej lehote. Nepreberanie zásielok nepomáha — uplatňuje sa fikcia doručenia a lehota na odvolanie plynie od doručenia podľa príslušného predpisu.',
     legalNote: '§ 70 ods. 4 zákona č. 8/2009 Z. z.',
   },
   {
@@ -606,3 +623,22 @@ export const PREVENTION_QUIZ_QUESTIONS: PreventionQuizQuestion[] = [
       'Podľa § 14 zákona o priestupkoch (a obdobne § 69 Trestného zákona) možno po uplynutí polovice zákazu činnosti požiadať o podmienečné upustenie od výkonu jeho zvyšku, ak vodič riadne plnil uložené povinnosti (napr. uhradil pokutu a absolvoval nariadené odborné poradenstvo).',
   },
 ];
+
+/** Striktný validator date-only YYYY-MM-DD (odmieta 2026-02-31, 2026-13-01, prázdne, timestampy; akceptuje 2024-02-29). */
+export function isValidDateOnly(value: string | undefined | null): value is string {
+  if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const [y, m, d] = value.split('-').map(Number);
+  if (m < 1 || m > 12 || d < 1 || d > 31) return false;
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  return dt.getUTCFullYear() === y && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d;
+}
+
+/** P0-1: zdieľaný predikát — režim § 71 je preukázaný iba so všetkými troma evidence poliami. */
+export function isBlockFineRegimeEstablished(input: CalculationInput): boolean {
+  return (
+    input.reason === 'unpaid_fine' &&
+    input.blockFineRegimeApplicable === true &&
+    input.unpaidOnSpot === true &&
+    isValidDateOnly(input.relevantEventDate)
+  );
+}
