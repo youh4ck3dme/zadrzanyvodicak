@@ -44,8 +44,12 @@ export interface CalculationInput {
   blockFineRegimeApplicable?: boolean; // § 71 sa skutočne aplikuje
   unpaidOnSpot?: boolean; // pokuta nebola zaplatená na mieste
   relevantEventDate?: string; // právne relevantný dátum udalosti (YYYY-MM-DD)
-  decisionDeliveredAt?: string; // doručenie rozhodnutia orgánu (YYYY-MM-DD) — spúšťač lehoty § 91 ods. 4
-  examOrderedByAuthority?: boolean; // orgán výslovne nariadil vyšetrenie (inak null) 
+  examOrderedByAuthority?: boolean; // nariadenie vyšetrenia (deklarované používateľom — nie overené)
+  authorityDecisionRef?: string; // referencia/číslo rozhodnutia orgánu
+  authorityDecisionDate?: string; // dátum rozhodnutia (YYYY-MM-DD)
+  decisionDeliveredAt?: string; // doručenie rozhodnutia (YYYY-MM-DD)
+  orderedMeasureType?: string; // druh nariadeného opatrenia (napr. psychiatrické vyšetrenie § 91 ods. 4)
+  evidenceSourceStatus?: 'user_declared' | 'document_verified' | 'unknown';
 }
 
 export interface CostItem {

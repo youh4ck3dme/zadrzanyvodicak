@@ -777,9 +777,14 @@ export class CaseState {
     if (requiresMedical || requiresPsych) {
       // P0: žiadny vymyslený termín vyšetrenia z dátumu zadržania — iba od doručenia rozhodnutia orgánu (§ 91 ods. 4), inak null
       // P1: 30-dňová lehota § 91 ods. 4 iba ak orgán nariadil vyšetrenie a poznáme doručenie rozhodnutia; inak null
-      const examDate = input.examOrderedByAuthority === true && isValidDateOnly(input.decisionDeliveredAt)
-        ? this.formatDateIso(this.addDays(new Date(input.decisionDeliveredAt), 30))
-        : null;
+      // § 91 ods. 4: 30 dní iba pri establishnutej povinnosti — nariadenie orgánom + doručenie rozhodnutia;
+      // user-declared bez overenia dokumentu → null + NEEDS_MORE_INFORMATION
+      const examDate =
+        input.examOrderedByAuthority === true &&
+        input.authorityDecisionRef &&
+        isValidDateOnly(input.decisionDeliveredAt)
+          ? this.formatDateIso(this.addDays(new Date(input.decisionDeliveredAt), 30))
+          : null;
       steps.push({
         id: 'step-3-exams',
         order: 3,

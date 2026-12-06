@@ -274,7 +274,7 @@ describe('Independent review remediation (PR #7)', () => {
     const r = cs.evaluateCalculation(base('medical_psych'));
     const exam = r.generatedTimeline.find((t) => t.id === 'step-3-exams');
     expect(exam?.dueDate ?? null).toBeNull();
-    const r2 = cs.evaluateCalculation(base('medical_psych', { examOrderedByAuthority: true, decisionDeliveredAt: '2026-12-01' }));
+    const r2 = cs.evaluateCalculation(base('medical_psych', { examOrderedByAuthority: true, authorityDecisionRef: 'PZ-1/2026', decisionDeliveredAt: '2026-12-01' }));
     expect(r2.generatedTimeline.find((t) => t.id === 'step-3-exams')?.dueDate).toBe('2026-12-31');
   });
   it('neplatný sanctionCommencedAt → null halfBan aj fullEnd', () => {
@@ -303,7 +303,7 @@ describe('§ 91(4) exam deadline — evidence-based', () => {
   });
   it('nariadenie + platné doručenie → 30 dní', () => {
     const cs = TestBed.inject(CaseState);
-    const r = cs.evaluateCalculation(base('medical_psych', { examOrderedByAuthority: true, decisionDeliveredAt: '2026-12-01' }));
+    const r = cs.evaluateCalculation(base('medical_psych', { examOrderedByAuthority: true, authorityDecisionRef: 'PZ-1/2026', decisionDeliveredAt: '2026-12-01' }));
     expect(r.generatedTimeline.find((t) => t.id === 'step-3-exams')?.dueDate).toBe('2026-12-31');
   });
   it('neplatné doručenie → null', () => {
@@ -325,5 +325,37 @@ describe('Category behavior (nie iba ID)', () => {
   it('existing_ban vyžaduje začiatok sankcie (nie z dátumu zadržania)', () => {
     const r = assessCase('existing_ban', {});
     expect(r.missing.join(' ')).toContain('začiatku zákazu');
+  });
+});
+
+describe('§ 91(4) evidence model (final)', () => {
+  it('user-declared bez referencie rozhodnutia → null', () => {
+    const cs = TestBed.inject(CaseState);
+    const r = cs.evaluateCalculation(base('medical_psych', { examOrderedByAuthority: true, decisionDeliveredAt: '2026-12-01', evidenceSourceStatus: 'user_declared' }));
+    expect(r.generatedTimeline.find((t) => t.id === 'step-3-exams')?.dueDate ?? null).toBeNull();
+  });
+  it('plná evidence (ref + doručenie) → 30 dní', () => {
+    const cs = TestBed.inject(CaseState);
+    const r = cs.evaluateCalculation(base('medical_psych', { examOrderedByAuthority: true, authorityDecisionRef: 'PZ-123/2026', decisionDeliveredAt: '2026-12-01' }));
+    expect(r.generatedTimeline.find((t) => t.id === 'step-3-exams')?.dueDate).toBe('2026-12-31');
+  });
+});
+
+describe('11 kategórií — behaviorálne testy (pravidlá, status, missing)', () => {
+  it.each([
+    ['drugs', 'NEEDS_LAWYER_REVIEW', ['ZR-70-1-ZADRZANIE']],
+    ['refusal', 'NEEDS_LAWYER_REVIEW', ['ZR-22-1A-ODMIETNUTIE']],
+    ['alcohol', 'NEEDS_LAWYER_REVIEW', ['ZR-22-1E-ALKOHOL-V-ORGANIZME']],
+    ['unpaid_fine', 'NEEDS_MORE_INFORMATION', ['ZR-71-BLOKOVA-POKUTA']],
+    ['existing_ban', 'NEEDS_LAWYER_REVIEW', ['ZR-92-3B-OPAKOVANIE-5ROKOV']],
+  ] as const)('%s → status %s + pravidlá %s', (id, status, rules) => {
+    const r = assessCase(id, {});
+    expect(r.status).toBe(status);
+    for (const rule of rules) expect(r.applicableRules).toContain(rule);
+  });
+  it('kategórie s povinným review nikdy nedajú PASS pri prázdnom vstupe', () => {
+    for (const c of DIAGNOSTIC_CATEGORIES.filter((c) => c.legalReviewRequired)) {
+      expect(assessCase(c.id, {}).status).toBe('NEEDS_LAWYER_REVIEW');
+    }
   });
 });
