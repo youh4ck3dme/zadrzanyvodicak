@@ -207,3 +207,39 @@ describe('Date integrity + timeline urgency (final)', () => {
     for (const r of LEGAL_RULES) expect(allowed).toContain(r.reviewStatus);
   });
 });
+
+describe('Register consistency (final patch)', () => {
+  it('každá LEGAL_RULES položka má kompletnú oficiálnu URL', async () => {
+    const { LEGAL_RULES } = await import('./legal-engine');
+    for (const r of LEGAL_RULES) {
+      expect(r.source).toMatch(/^https:\/\/static\.slov-lex\.sk\/static\/SK\/ZZ\/\d{4}\/\d+\/\d{8}\.print\.html$/);
+    }
+  });
+  it('§ 22(1)(a) smeruje na zákon 372/1990, nie 8/2009', async () => {
+    const { LEGAL_RULES } = await import('./legal-engine');
+    const refusal = LEGAL_RULES.find((r) => r.id === 'ZR-22-1A-ODMIETNUTIE')!;
+    expect(refusal.section).toContain('372/1990');
+    expect(refusal.source).toContain('/1990/372/');
+  });
+  it('register URL zodpovedajú engine URL (konštantná kontrola)', async () => {
+    const { LEGAL_RULES } = await import('./legal-engine');
+    // očakávané kompletné URL v registri (docs/legal/LEGAL_SOURCE_REGISTER.md) — kontrola driftu
+    const expected = new Set([
+      'https://static.slov-lex.sk/static/SK/ZZ/2009/8/20261201.print.html',
+      'https://static.slov-lex.sk/static/SK/ZZ/1990/372/20260901.print.html',
+      'https://static.slov-lex.sk/static/SK/ZZ/2005/300/20260818.print.html',
+    ]);
+    for (const r of LEGAL_RULES) expect(expected.has(r.source)).toBe(true);
+  });
+  it('žiadna zastaraná VERIFIED sémantika (engine)', async () => {
+    const { LEGAL_RULES } = await import('./legal-engine');
+    for (const r of LEGAL_RULES) expect(r.reviewStatus).not.toBe('VERIFIED');
+  });
+  it('timeline neuvádza nepodloženú § 70 lehotu', () => {
+    const cs = TestBed.inject(CaseState);
+    const r = cs.evaluateCalculation(base('serious_offense'));
+    const basis = r.generatedTimeline.map((t) => t.legalBasis).join(' ');
+    expect(basis).not.toMatch(/§ 70 ods\. 4/);
+    expect(r.decisionDeadlineDate).toBeNull();
+  });
+});

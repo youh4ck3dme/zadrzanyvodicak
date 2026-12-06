@@ -763,7 +763,7 @@ export class CaseState {
       id: 'step-2-decision',
       order: 2,
       title: 'Doručenie rozhodnutia o zadržaní vodičského preukazu',
-      legalBasis: '§ 70 ods. 4 zákona č. 8/2009 Z. z.',
+      legalBasis: '§ 70 zákona č. 8/2009 Z. z. (konkrétny odsek podľa rozhodného znenia — NEEDS_REVIEW)',
       dueDate: decisionDeadlineDate,
       description:
         'O rozhodnutí o zadržaní rozhoduje príslušný orgán v zákonnej lehote; lehota na odvolanie plynie od doručenia rozhodnutia podľa príslušného predpisu.',
