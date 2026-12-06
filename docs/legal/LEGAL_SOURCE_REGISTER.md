@@ -14,4 +14,4 @@ Všetky pravidlá v `src/app/core/legal-engine.ts` (LEGAL_RULES) používajú of
 | ZR-92-3B-OPAKOVANIE | § 92 ods. 3 písm. b) z. 8/2009 Z. z. | z. 8/2009 | 2009-02-01 | NEEDS_REVIEW |
 | ZR-92-8B-NAVRAT | § 92 ods. 8 písm. b) z. 8/2009 Z. z. | z. 8/2009 | 2009-02-01 | NEEDS_REVIEW |
 
-Poznámka: verzie „platné od" sú minimálne dátumy; pre konkrétny prípad sa použije časová verzia platná v rozhodnom čase (NEEDS_REVIEW u právnika).
+Aktualizácia 2026-12-06: zdroje sú overené voči Slov-Lex časovej verzii platnej k 01.12.2026; historické „effective from" sú iba minimálne dátumy — pre konkrétny prípad sa použije verzia platná v rozhodnom čase. Interpretácie, ktoré neboli právne potvrdené, sú NEEDS_REVIEW. VERIFIED = overená existencia znenia, nie právny výklad.

@@ -2,7 +2,7 @@
 
 | Oblasť | Testy | Výsledok |
 |---|---|---|
-| Legal engine (11 kategórií, evidence stavy, fail-closed) | legal-engine.spec.ts (10) | PASS 45/45 celkovo |
+| Legal engine (11 kategórií, evidence stavy, fail-closed) | legal-engine.spec.ts (10) | PASS 57/57 celkovo (vrátane P0 final-blocker regresie) |
 | DRUGS FIRST klasifikácia | drugs-first.spec.ts | PASS |
 | Regresia existujúcich dôvodov | drugs-first.spec.ts | PASS |
 | Blog / navody / seo-meta / routes | existujúce spec | PASS |

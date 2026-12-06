@@ -63,3 +63,38 @@ describe('P0 remediation — regresia', () => {
     expect(r.dimensions.physicalLicenceStatus).not.toBe(r.dimensions.drivingEntitlementStatus);
   });
 });
+
+describe('P0 final blockers', () => {
+  it('default input má imposedBanMonths = 0 (žiadny default zákaz)', () => {
+    TestBed.configureTestingModule({});
+    const cs = TestBed.inject(CaseState);
+    expect(cs.activeInput().imposedBanMonths).toBe(0);
+  });
+
+  it('kategória s povinným právnym review nikdy nedá PASS ani pri kompletných dôkazoch', () => {
+    const r = assessCase('drugs', {
+      screeningResult: 'positive', laboratoryResult: 'positive', substanceGroup: 'THC',
+      medicalExamResult: 'positive', impairmentAssessed: true, authorityDecision: 'final_decision', decisionFinal: true,
+    });
+    expect(r.status).toBe('NEEDS_LAWYER_REVIEW');
+  });
+
+  it('PASS iba pri kategórii bez povinného reviewu a kompletných dôkazoch', () => {
+    const r = assessCase('unpaid_fine', { authorityDecision: 'final_decision', decisionFinal: true });
+    expect(r.status).toBe('PASS');
+  });
+
+  it('žiadna 15-dňová lehota pri unrelated kategóriách', () => {
+    const cs = TestBed.inject(CaseState);
+    for (const reason of ['drugs', 'alcohol', 'refusal', 'serious_offense', 'medical_psych', 'execution'] as const) {
+      expect(cs.evaluateCalculation(base(reason)).decisionDeadlineDate).toBeNull();
+    }
+  });
+
+  it('žiadne automatické lekárske/psych povinnosti v drugs vetve', () => {
+    const cs = TestBed.inject(CaseState);
+    const r = cs.evaluateCalculation(base('drugs', { finalDecision: true, medicalExamStatus: 'positive' }));
+    expect(r.requiresPsychEvaluation).toBe(false);
+    expect(r.requiresMedicalExam).toBe(false);
+  });
+});

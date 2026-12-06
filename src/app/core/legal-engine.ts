@@ -228,6 +228,8 @@ export function assessCase(categoryId: string, evidence: EvidenceModel): LegalAs
   // P0 precedence: rozporné dôkazy > povinný právny review > chýbajúce info.
   // PASS znamená iba „dôkazy postačujú na informatívny odhad“ — NIKDY nie právnu kvalifikáciu.
   if (missing.length > 0 && status !== 'NEEDS_LAWYER_REVIEW') status = 'NEEDS_MORE_INFORMATION';
+  // P0: povinný právny review kategórie/situácie vždy vynucuje NEEDS_LAWYER_REVIEW — PASS to nikdy neprebije
+  if (lawyerReviewRequired && status === 'PASS') status = 'NEEDS_LAWYER_REVIEW';
 
   const rules = LEGAL_RULES.filter((r) =>
     (categoryId === 'drugs' && ['ZR-70-1-ZADRZANIE', 'ZR-289-TZ-OHROZENIE', 'ZR-91-4-PSYCHIATER-30DNI'].includes(r.id)) ||

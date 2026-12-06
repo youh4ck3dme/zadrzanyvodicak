@@ -36,7 +36,7 @@ export class CaseState {
     alcoholUnit: 'permille',
     retentionDate: this.formatDateIso(new Date()),
     tempDrivingAllowed: false,
-    imposedBanMonths: 12,
+    imposedBanMonths: 0, // P0: žiadny default zákazu — iba reálne rozhodnutie
     repeatOffenseIn12Months: false,
     region: 'Bratislavský kraj',
   };
@@ -144,8 +144,9 @@ export class CaseState {
       banRangeText = 'Závisí od právoplatného rozhodnutia — neurčujeme ju odhadom';
       estimatedBanMonths = input.imposedBanMonths > 0 ? input.imposedBanMonths : 0;
       // Phase 1.1: žiadne automatické psych/lekárske nároky pre každý drogový prípad
-      requiresPsychEvaluation = input.finalDecision === true;
-      requiresMedicalExam = input.medicalExamStatus === 'positive';
+      // P0: žiadne automatické povinnosti — iba na základe nariadenia orgánu (authority order), inak unknown/false
+      requiresPsychEvaluation = false;
+      requiresMedicalExam = false;
       requiresExpertCounseling = false;
       requiresDrivingSchoolRetest = false;
       requiresLawyerReview = true;
@@ -215,7 +216,7 @@ export class CaseState {
       requiresLawyerReview = true;
       recommendedDocumentId = 'waiver_half_ban_14';
       summaryAdvice =
-        'Dopravný inšpektorát vydá do 15 dní rozhodnutie o zadržaní. Ak ide o tri závažné priestupky počas 12 mesiacov, zákon vyžaduje doškoľovací kurz v autoškole, preskúmanie spôsobilosti a preskúšanie.';
+        'O lehote rozhodnutia rozhoduje príslušný orgán podľa zákonných podmienok — nepredpokladáme ju automaticky. Ak ide o tri závažné priestupky počas 12 mesiacov, zákon vyžaduje doškoľovací kurz, preskúmanie spôsobilosti a preskúšanie podľa rozhodnutia orgánu.';
     } else if (input.reason === 'medical_psych') {
       classification = 'administrativne_zadrzanie';
       classificationTitle = 'Zadržanie pri preskúmaní zdravotnej alebo psychickej spôsobilosti';
@@ -707,7 +708,7 @@ export class CaseState {
         legalBasis: '§ 70 ods. 2 / § 71 ods. 1 zákona č. 8/2009 Z. z.',
         dueDate: input.retentionDate,
         description: input.tempDrivingAllowed
-          ? 'Policajt vydal potvrdenie s povolením dočasnej jazdy na území SR najviac na 15 dní.'
+          ? 'Dočasné povolenie jazdy — iba ak ho policajt výslovne vydal; jeho rozsah určuje potvrdenie.'
           : 'Potvrdenie bez povolenia ďalšej jazdy — od tohto momentu nesmiete viesť motorové vozidlo.',
         status: 'done',
       },
@@ -748,7 +749,7 @@ export class CaseState {
       legalBasis: '§ 70 ods. 4 zákona č. 8/2009 Z. z.',
       dueDate: decisionDeadlineDate,
       description:
-        'Dopravný inšpektorát spravidla do 15 dní vydá rozhodnutie o zadržaní. Od doručenia plynie 15-dňová lehota na prípadné odvolanie.',
+        'O rozhodnutí o zadržaní rozhoduje príslušný orgán v zákonnej lehote; lehota na odvolanie plynie od doručenia rozhodnutia podľa príslušného predpisu.',
       status: 'urgent',
       actionLink: '/dokumenty',
       actionLabel: 'Pripraviť odvolanie / kontrolu',
