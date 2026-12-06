@@ -72,7 +72,7 @@ describe('Legal engine — fail-closed assessment', () => {
   });
 
   it('fyzické vrátenie preukazu ≠ obnovenie oprávnenia (dimenzie sú oddelené)', () => {
-    const r = assessCase('unpaid_fine', { authorityDecision: 'final_decision', decisionFinal: true });
+    const r = assessCase('unpaid_fine', { authorityDecision: 'final_decision', decisionFinal: true, blockFineRegimeApplicable: true, unpaidOnSpot: true, relevantEventDate: '2026-12-01' });
     expect(r.dimensions.physicalLicenceStatus).toContain('fyzický');
     expect(r.dimensions.drivingEntitlementStatus).toContain('bez zmeny');
   });

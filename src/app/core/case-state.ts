@@ -15,6 +15,7 @@ import {
   SPECIALISTS_CATALOG,
   TimelineStep,
 } from './legal-data';
+import { isBlockFineRegimeEstablished } from './legal-data';
 import { FirebaseService } from './firebase.service';
 
 const STORAGE_KEY = 'zadrzanyvodicak_case_state_v1';
@@ -105,13 +106,9 @@ export class CaseState {
     // (napr. § 71 ods. 2 pre blokovú pokutu). Dočasné povolenie nejde automaticky predpokladať.
     // § 71 evidence gate: 15-dňová lehota iba ak je preukázané, že ide o blokovú pokutu nezaplatenú
     // na mieste a poznáme právne relevantný dátum udalosti — inak null (aplikovateľnosť nepreukázaná)
-    const decisionDeadlineDate =
-      input.reason === 'unpaid_fine' &&
-      input.blockFineRegimeApplicable === true &&
-      input.unpaidOnSpot === true &&
-      input.relevantEventDate
-        ? this.formatDateIso(this.addDays(new Date(input.relevantEventDate), 15))
-        : null;
+    const decisionDeadlineDate = isBlockFineRegimeEstablished(input)
+      ? this.formatDateIso(this.addDays(new Date(input.relevantEventDate!), 15))
+      : null;
     const tempDrivingExpiryDate = null;
 
     // Normalize alcohol to mg/l and permille (1 mg/l ≈ 2.083 permille, 0.48 mg/l ≈ 1.00 permille)
@@ -721,7 +718,7 @@ export class CaseState {
       },
     ];
 
-    if (input.reason === 'unpaid_fine') {
+    if (isBlockFineRegimeEstablished(input)) {
       steps.push(
         {
           id: 'step-2-fine',
@@ -746,6 +743,19 @@ export class CaseState {
           actionLabel: 'Vygenerovať žiadosť (§ 71)',
         }
       );
+      return steps;
+    }
+
+    if (input.reason === 'unpaid_fine') {
+      steps.push({
+        id: 'step-2-fine-unproven',
+        order: 2,
+        title: 'Aplikovateľnosť režimu § 71 nebola preukázaná',
+        legalBasis: '§ 71 zákona č. 8/2009 Z. z. — iba pre blokové pokuty nezaplatené na mieste',
+        dueDate: null,
+        description: 'Bez potvrdenia režimu § 71, nezaplatenia na mieste a relevantného dátumu sa lehota ani bezodkladné vrátenie neurčuje.',
+        status: 'pending',
+      });
       return steps;
     }
 

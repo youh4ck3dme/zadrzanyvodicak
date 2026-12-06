@@ -81,7 +81,7 @@ describe('P0 final blockers', () => {
   });
 
   it('PASS iba pri kategórii bez povinného reviewu a kompletných dôkazoch', () => {
-    const r = assessCase('unpaid_fine', { authorityDecision: 'final_decision', decisionFinal: true });
+    const r = assessCase('unpaid_fine', { authorityDecision: 'final_decision', decisionFinal: true, blockFineRegimeApplicable: true, unpaidOnSpot: true, relevantEventDate: '2026-12-01' });
     expect(r.status).toBe('PASS');
   });
 
@@ -116,7 +116,7 @@ describe('Final acceptance — precedence & § 71 gate', () => {
     expect(assessCase('speeding', {}).status).toBe('NEEDS_MORE_INFORMATION');
   });
   it('bez povinného reviewu + kompletné → PASS', () => {
-    expect(assessCase('unpaid_fine', { authorityDecision: 'final_decision', decisionFinal: true }).status).toBe('PASS');
+    expect(assessCase('unpaid_fine', { authorityDecision: 'final_decision', decisionFinal: true, blockFineRegimeApplicable: true, unpaidOnSpot: true, relevantEventDate: '2026-12-01' }).status).toBe('PASS');
   });
 
   it('§ 71: bez evidence → null; s false → null; s potvrdeným režimom a dátumom → lehota', () => {
@@ -151,5 +151,27 @@ describe('P0-4 global contradictory precedence', () => {
     // reset sa testuje cez case-state default + formulár; tu overíme default input
     const cs = TestBed.inject(CaseState);
     expect(cs.activeInput().imposedBanMonths).toBe(0);
+  });
+});
+
+describe('Targeted verification — § 71 timeline & PASS gate', () => {
+  it('§ 71 timeline bez evidence → žiadny 15-dňový krok ani bezodkladné vrátenie', () => {
+    const cs = TestBed.inject(CaseState);
+    const r = cs.evaluateCalculation(base('unpaid_fine'));
+    expect(r.decisionDeadlineDate).toBeNull();
+    const titles = r.generatedTimeline.map((t) => t.title).join(' ');
+    expect(titles).toContain('nebola preukázaná');
+    expect(titles).not.toContain('15-dňovej lehote');
+  });
+  it('§ 71 s false evidence → null deadline', () => {
+    const cs = TestBed.inject(CaseState);
+    const r = cs.evaluateCalculation(base('unpaid_fine', { blockFineRegimeApplicable: false, unpaidOnSpot: true, relevantEventDate: '2026-12-01' }));
+    expect(r.decisionDeadlineDate).toBeNull();
+  });
+  it('engine: unpaid_fine bez § 71 evidence nikdy PASS', () => {
+    expect(assessCase('unpaid_fine', { authorityDecision: 'final_decision' }).status).toBe('NEEDS_MORE_INFORMATION');
+    expect(assessCase('unpaid_fine', { blockFineRegimeApplicable: true, unpaidOnSpot: false }).status).toBe('NEEDS_MORE_INFORMATION');
+    expect(assessCase('unpaid_fine', { blockFineRegimeApplicable: true, unpaidOnSpot: true, relevantEventDate: 'not-a-date' }).status).toBe('NEEDS_MORE_INFORMATION');
+    expect(assessCase('unpaid_fine', { blockFineRegimeApplicable: true, unpaidOnSpot: true, relevantEventDate: '2026-12-01' }).status).toBe('PASS');
   });
 });
