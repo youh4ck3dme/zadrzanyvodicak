@@ -274,7 +274,7 @@ describe('Independent review remediation (PR #7)', () => {
     const r = cs.evaluateCalculation(base('medical_psych'));
     const exam = r.generatedTimeline.find((t) => t.id === 'step-3-exams');
     expect(exam?.dueDate ?? null).toBeNull();
-    const r2 = cs.evaluateCalculation(base('medical_psych', { decisionDeliveredAt: '2026-12-01' }));
+    const r2 = cs.evaluateCalculation(base('medical_psych', { examOrderedByAuthority: true, decisionDeliveredAt: '2026-12-01' }));
     expect(r2.generatedTimeline.find((t) => t.id === 'step-3-exams')?.dueDate).toBe('2026-12-31');
   });
   it('neplatný sanctionCommencedAt → null halfBan aj fullEnd', () => {
@@ -287,5 +287,43 @@ describe('Independent review remediation (PR #7)', () => {
     const { DIAGNOSTIC_CATEGORIES } = await import('./categories');
     const outs = new Set(DIAGNOSTIC_CATEGORIES.map((c) => assessCase(c.id, {}).categoryId));
     expect(outs.size).toBe(11);
+  });
+});
+
+describe('§ 91(4) exam deadline — evidence-based', () => {
+  it('dátum bez nariadenia orgánu → null', () => {
+    const cs = TestBed.inject(CaseState);
+    const r = cs.evaluateCalculation(base('medical_psych', { decisionDeliveredAt: '2026-12-01' }));
+    expect(r.generatedTimeline.find((t) => t.id === 'step-3-exams')?.dueDate ?? null).toBeNull();
+  });
+  it('nariadenie bez doručenia → null', () => {
+    const cs = TestBed.inject(CaseState);
+    const r = cs.evaluateCalculation(base('medical_psych', { examOrderedByAuthority: true }));
+    expect(r.generatedTimeline.find((t) => t.id === 'step-3-exams')?.dueDate ?? null).toBeNull();
+  });
+  it('nariadenie + platné doručenie → 30 dní', () => {
+    const cs = TestBed.inject(CaseState);
+    const r = cs.evaluateCalculation(base('medical_psych', { examOrderedByAuthority: true, decisionDeliveredAt: '2026-12-01' }));
+    expect(r.generatedTimeline.find((t) => t.id === 'step-3-exams')?.dueDate).toBe('2026-12-31');
+  });
+  it('neplatné doručenie → null', () => {
+    const cs = TestBed.inject(CaseState);
+    const r = cs.evaluateCalculation(base('medical_psych', { examOrderedByAuthority: true, decisionDeliveredAt: '2026-02-31' }));
+    expect(r.generatedTimeline.find((t) => t.id === 'step-3-exams')?.dueDate ?? null).toBeNull();
+  });
+});
+
+describe('Category behavior (nie iba ID)', () => {
+  it.each(['accident', 'speeding', 'rules', 'invalid_licence', 'existing_ban'])('%s: vlastný basis, orgán a pravidlá', (id) => {
+    const r = assessCase(id, { authorityDecision: 'final_decision', decisionFinal: true });
+    const cat = DIAGNOSTIC_CATEGORIES.find((c) => c.id === id)!;
+    expect(cat.statutoryBasis.length).toBeGreaterThan(5);
+    expect(cat.competentAuthority.length).toBeGreaterThan(2);
+    expect(r.applicableRules.length).toBeGreaterThan(0);
+    expect(r.categoryId).toBe(id);
+  });
+  it('existing_ban vyžaduje začiatok sankcie (nie z dátumu zadržania)', () => {
+    const r = assessCase('existing_ban', {});
+    expect(r.missing.join(' ')).toContain('začiatku zákazu');
   });
 });

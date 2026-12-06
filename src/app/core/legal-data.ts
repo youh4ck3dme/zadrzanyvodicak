@@ -45,6 +45,7 @@ export interface CalculationInput {
   unpaidOnSpot?: boolean; // pokuta nebola zaplatená na mieste
   relevantEventDate?: string; // právne relevantný dátum udalosti (YYYY-MM-DD)
   decisionDeliveredAt?: string; // doručenie rozhodnutia orgánu (YYYY-MM-DD) — spúšťač lehoty § 91 ods. 4
+  examOrderedByAuthority?: boolean; // orgán výslovne nariadil vyšetrenie (inak null) 
 }
 
 export interface CostItem {
