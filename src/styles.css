@@ -18,6 +18,9 @@
     overflow-x: clip;
     scroll-behavior: smooth;
     -webkit-text-size-adjust: 100%;
+    /* Keep page panning/scrolling, but opt out of browser pinch and double-tap zoom
+       where the browser honors Pointer Events touch-action on the root viewport. */
+    touch-action: pan-x pan-y;
   }
 
   body {
