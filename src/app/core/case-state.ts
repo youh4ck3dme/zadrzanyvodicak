@@ -806,9 +806,12 @@ export class CaseState {
       });
     }
 
-    const fullEndDate = this.formatDateIso(
-      this.addMonths(retentionDateObj, Math.max(1, estimatedBanMonths))
-    );
+    // P0: žiadny odvodený koniec zákazu/termín vrátenia z dátumu fyzického zadržania.
+    // fullEndDate iba pri právoplatnom rozhodnutí + začiatku sankcie + uloženej dĺžke; inak null (unknown).
+    const fullEndDate =
+      input.finalDecision === true && input.sanctionCommencedAt && estimatedBanMonths > 0
+        ? this.formatDateIso(this.addMonths(new Date(input.sanctionCommencedAt), estimatedBanMonths))
+        : null;
     steps.push({
       id: 'step-5-return',
       order: 5,

@@ -10,7 +10,7 @@
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
     "test:ci": "ng test --watch=false",
-    "verify": "node scripts/verify-integrity.mjs",
+    "verify": "node scripts/verify-integrity.mjs && node scripts/verify-legal-register.mjs",
     "verify:dist": "node scripts/verify-dist.mjs",
     "check": "npm run lint && npm run test:ci && npm run build && npm run verify && npm run verify:dist",
     "lint": "ng lint",

@@ -243,3 +243,20 @@ describe('Register consistency (final patch)', () => {
     expect(r.decisionDeadlineDate).toBeNull();
   });
 });
+
+describe('P0 return-date inference', () => {
+  it('žiadny odvodený koniec zákazu bez final decision/začiatku/dĺžky', () => {
+    const cs = TestBed.inject(CaseState);
+    for (const extra of [{}, { finalDecision: true }, { sanctionCommencedAt: '2026-12-01' }, { imposedBanMonths: 12 }]) {
+      const r = cs.evaluateCalculation(base('serious_offense', extra));
+      const ret = r.generatedTimeline.find((t) => t.id === 'step-5-return');
+      expect(ret?.dueDate ?? null).toBeNull();
+    }
+  });
+  it('plné fakty → koniec zákazu sa vypočíta zo začiatku sankcie', () => {
+    const cs = TestBed.inject(CaseState);
+    const r = cs.evaluateCalculation(base('serious_offense', { imposedBanMonths: 12, finalDecision: true, sanctionCommencedAt: '2026-12-01' }));
+    const ret = r.generatedTimeline.find((t) => t.id === 'step-5-return');
+    expect(ret?.dueDate).toBe('2027-12-01');
+  });
+});

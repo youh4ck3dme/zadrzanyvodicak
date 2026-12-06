@@ -2,7 +2,7 @@
 
 | Oblasť | Testy | Výsledok |
 |---|---|---|
-| Legal engine (11 kategórií, evidence stavy, fail-closed) | legal-engine.spec.ts (10) | PASS 81/81 celkovo (register consistency patch: URL matching, § 22 act, no VERIFIED drift, timeline § 70) |
+| Legal engine (11 kategórií, evidence stavy, fail-closed) | legal-engine.spec.ts (10) | PASS 83/83 unit + register-validator (P0 return-date, P1 real register↔engine validator wired into npm run verify) |
 | DRUGS FIRST klasifikácia | drugs-first.spec.ts | PASS |
 | Regresia existujúcich dôvodov | drugs-first.spec.ts | PASS |
 | Blog / navody / seo-meta / routes | existujúce spec | PASS |
