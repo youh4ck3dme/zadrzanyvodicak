@@ -41,8 +41,30 @@ describe('DRUGS FIRST — klasifikácia dôvodu "drugs"', () => {
     const alcoholLow = caseState.evaluateCalculation({ ...baseInput('alcohol'), alcoholValue: 0.35 });
     expect(alcoholLow.classification).toBe('priestupok');
     const alcoholHigh = caseState.evaluateCalculation({ ...baseInput('alcohol'), alcoholValue: 1.25 });
-    expect(alcoholHigh.classification).toBe('trestny_cin');
+    expect(alcoholHigh.classification).not.toBe('trestny_cin'); // Phase 1.1: žiadna automatická klasifikácia cez 1 ‰
+    expect(alcoholHigh.summaryAdvice).toContain('právne posúdenie');
+    const refusal = caseState.evaluateCalculation(baseInput('refusal'));
+    expect(refusal.classification).not.toBe('trestny_cin'); // Phase 1.1: odmietnutie nie je automaticky trestný čin
     const fine = caseState.evaluateCalculation(baseInput('unpaid_fine'));
     expect(fine.legalSection).toContain('§ 71');
+  });
+});
+
+describe('Phase 2 — 11 diagnostických kategórií', () => {
+  it('kategórií je 11 a prvá je Drogy za volantom', async () => {
+    const { DIAGNOSTIC_CATEGORIES } = await import('./categories');
+    expect(DIAGNOSTIC_CATEGORIES.length).toBe(11);
+    expect(DIAGNOSTIC_CATEGORIES[0].id).toBe('drugs');
+    expect(DIAGNOSTIC_CATEGORIES.map((c) => c.order)).toEqual([1,2,3,4,5,6,7,8,9,10,11]);
+  });
+
+  it('každá kategória má právny základ, orgán a podmienky vrátenia', async () => {
+    const { DIAGNOSTIC_CATEGORIES } = await import('./categories');
+    for (const c of DIAGNOSTIC_CATEGORIES) {
+      expect(c.statutoryBasis.length).toBeGreaterThan(5);
+      expect(c.competentAuthority.length).toBeGreaterThan(2);
+      expect(c.returnOfPhysicalLicence.length).toBeGreaterThan(2);
+      expect(c.restorationOfEntitlement.length).toBeGreaterThan(2);
+    }
   });
 });

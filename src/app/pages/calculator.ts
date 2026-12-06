@@ -3,6 +3,7 @@ import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { Router, RouterLink } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
 import { CaseState } from '../core/case-state';
+import { DIAGNOSTIC_CATEGORIES } from '../core/categories';
 import { SeoMeta } from '../core/seo-meta';
 import {
   AlcoholUnit,
@@ -88,13 +89,9 @@ import {
                 (change)="onFormChange()"
                 class="mt-1.5 w-full rounded-lg border border-[#E5E0D5] bg-[#FBF9F5] px-3.5 py-2.5 text-sm font-medium text-[#0F1D36] focus:border-[#0F1D36] focus:outline-none"
               >
-                <option value="drugs">Drogy za volantom (THC, pervitín, kokaín, iné návykové látky)</option>
-                <option value="alcohol">Alkohol za volantom (dychová skúška / krv)</option>
-                <option value="refusal">Odmietnutie dychovej skúšky alebo lekárskeho vyšetrenia</option>
-                <option value="unpaid_fine">Nezaplatená bloková pokuta na mieste (§ 71)</option>
-                <option value="serious_offense">Prekročenie rýchlosti, dopravná nehoda alebo iný závažný priestupok</option>
-                <option value="medical_psych">Preskúmanie zdravotnej alebo psychickej spôsobilosti</option>
-                <option value="execution">Exekučný príkaz na zadržanie vodičského preukazu</option>
+                @for (c of categories; track c.id) {
+                  <option [value]="c.reason">{{ c.order }}. {{ c.name }}</option>
+                }
               </select>
             </div>
 
@@ -536,6 +533,7 @@ export class CalculatorPage {
   private readonly router = inject(Router);
   private readonly seoMeta = inject(SeoMeta);
   readonly regions = SLOVAK_REGIONS;
+  readonly categories = DIAGNOSTIC_CATEGORIES;
 
   constructor() {
     this.seoMeta.updatePageMeta({

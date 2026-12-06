@@ -141,14 +141,17 @@ export class CaseState {
       fineRangeEur = 'Závisí od výsledku konania — priestupok alebo trestný čin (nerozhodujeme tu)';
       banRangeText = 'Závisí od právoplatného rozhodnutia — neurčujeme ju odhadom';
       estimatedBanMonths = input.imposedBanMonths > 0 ? input.imposedBanMonths : 0;
-      requiresPsychEvaluation = true;
-      requiresMedicalExam = true;
-      requiresExpertCounseling = true;
+      // Phase 1.1: žiadne automatické psych/lekárske nároky pre každý drogový prípad
+      requiresPsychEvaluation = input.finalDecision === true;
+      requiresMedicalExam = input.medicalExamStatus === 'positive';
+      requiresExpertCounseling = false;
       requiresDrivingSchoolRetest = false;
       requiresLawyerReview = true;
       recommendedDocumentId = 'appeal_retention_decision_70';
-      summaryAdvice =
-        'Pozitívny orientačný (skríningový) test sám osebe nepreukazuje trestný čin — rozhodujúci je potvrdzujúci laboratórny výsledok, lekárske vyšetrenie a preukázanie ovplyvnenia. Odmietnutie vyšetrenia posudzujeme individuálne. Dôrazne odporúčame dopravného advokáta a sledovanie lehôt konania. Toto je informatívny výpočet, nie právne rozhodnutie.';
+      const labMissing = !input.drugLabResult || input.drugLabResult === 'pending' || input.drugLabResult === 'not_done';
+      summaryAdvice = labMissing
+        ? 'NEEDS_MORE_INFORMATION: chýba potvrdzujúci laboratórny výsledok. Pozitívny orientačný (skríningový) test sám osebe nepreukazuje trestný čin ani ovplyvnenie — rozhodujúci je laboratórny výsledok, lekárske vyšetrenie a okolnosti. Odporúčame právne posúdenie.'
+        : 'Rozhodujúci je potvrdzujúci laboratórny výsledok, lekárske vyšetrenie a preukázanie ovplyvnenia schopnosti viesť vozidlo. Skríningový test ani samotná prítomnosť látky automaticky neznamenajú trestný čin. Toto je informatívny výpočet, nie právne rozhodnutie — nutné právne posúdenie.';
     } else if (input.reason === 'unpaid_fine') {
       classification = 'administrativne_zadrzanie';
       classificationTitle = 'Prechodné zadržanie pre nezaplatenú blokovú pokutu (§ 71)';
@@ -160,25 +163,40 @@ export class CaseState {
       recommendedDocumentId = 'return_unpaid_fine_71';
       summaryAdvice =
         'Ak pokutu uloženú na mieste uhradíte do 15 dní a predložíte doklad o zaplatení príslušnému dopravnému inšpektorátu, vodičský preukaz vám bezodkladne vrátia bez správneho konania a bez skúšok.';
-    } else if (input.reason === 'refusal' || (input.reason === 'alcohol' && (mgl >= 0.48 || permille >= 1.0))) {
-      classification = 'trestny_cin';
-      classificationTitle =
-        input.reason === 'refusal'
-          ? 'Podozrenie z prečinu ohrozenia pod vplyvom návykovej látky (odmietnutie vyšetrenia)'
-          : `Podozrenie z prečinu ohrozenia pod vplyvom návykovej látky (${permille.toFixed(2)} ‰ / ${mgl.toFixed(2)} mg/l)`;
-      legalSection = '§ 289 Trestného zákona č. 300/2005 Z. z. a § 70 zákona č. 8/2009 Z. z.';
+    } else if (input.reason === 'refusal') {
+      // Phase 1.1: odmietnutie vyšetrenia NESMIE byť automaticky trestný čin — individuálne posúdenie
+      classification = 'administrativne_zadrzanie';
+      classificationTitle = 'Odmietnutie vyšetrenia na alkohol/návykové látky — individuálne právne posúdenie';
+      legalSection = '§ 70 zákona č. 8/2009 Z. z.; § 289 TZ č. 300/2005 Z. z. posudzuje individuálne';
       severityLevel = 'high';
-      fineRangeEur = 'Peňažný trest alebo podmienečný trest odňatia slobody až na 1 rok';
-      banRangeText = 'Zákaz činnosti 1 rok až 10 rokov (v praxi pri prvom skutku často 18 – 36 mesiacov)';
-      estimatedBanMonths = input.imposedBanMonths > 0 ? input.imposedBanMonths : 24;
-      requiresPsychEvaluation = true;
-      requiresMedicalExam = true;
-      requiresExpertCounseling = true;
-      requiresDrivingSchoolRetest = estimatedBanMonths >= 24;
+      fineRangeEur = 'Závisí od posúdenia okolností konaním';
+      banRangeText = 'Závisí od právoplatného rozhodnutia';
+      estimatedBanMonths = input.imposedBanMonths > 0 ? input.imposedBanMonths : 0;
+      requiresPsychEvaluation = false;
+      requiresMedicalExam = false;
+      requiresExpertCounseling = false;
+      requiresDrivingSchoolRetest = false;
       requiresLawyerReview = true;
       recommendedDocumentId = 'appeal_retention_decision_70';
       summaryAdvice =
-        'Pri hodnote od 0,48 mg/l (cca 1,00 ‰) alebo pri odmietnutí skúšky ide o trestné konanie. Dôrazne odporúčame konzultáciu s dopravným advokátom ešte pred výsluchom a povinné naplánovanie lekárskeho posúdenia a odborného poradenstva u dopravného psychológa.';
+        'Odmietnutie dychovej skúšky alebo lekárskeho vyšetrenia sa posudzuje individuálne podľa okolností — nejde automaticky o trestný čin. Dôrazne odporúčame konzultáciu s dopravným advokátom. Informatívny výstup, nie právne rozhodnutie.';
+    } else if (input.reason === 'alcohol' && (mgl >= 0.48 || permille >= 1.0)) {
+      // Phase 1.1: žiadna automatická klasifikácia cez univerzálny 1 ‰ threshold
+      classification = 'administrativne_zadrzanie';
+      classificationTitle = `Potenciálne trestné konanie (§ 289 TZ) pri hodnote ${permille.toFixed(2)} ‰ / ${mgl.toFixed(2)} mg/l — nutné právne posúdenie`;
+      legalSection = '§ 289 TZ č. 300/2005 Z. z. (posudzuje sa ovplyvnenie, nie iba číselná hodnota) a § 70 zákona č. 8/2009 Z. z.';
+      severityLevel = 'high';
+      fineRangeEur = 'Závisí od posúdenia ovplyvnenia — nie iba od číselného prahu';
+      banRangeText = 'Závisí od právoplatného rozhodnutia — neodhadujeme';
+      estimatedBanMonths = input.imposedBanMonths > 0 ? input.imposedBanMonths : 0;
+      requiresPsychEvaluation = false;
+      requiresMedicalExam = false;
+      requiresExpertCounseling = false;
+      requiresDrivingSchoolRetest = false;
+      requiresLawyerReview = true;
+      recommendedDocumentId = 'appeal_retention_decision_70';
+      summaryAdvice =
+        'Hodnota nad 0,48 mg/l (cca 1,00 ‰) sama osebe nestanovuje trestný čin — rozhoduje preukázané ovplyvnenie podľa § 289 TZ. Nutné právne posúdenie a konzultácia s dopravným advokátom. Informatívny výstup, nie právne rozhodnutie.';
     } else if (input.reason === 'alcohol') {
       classification = 'priestupok';
       classificationTitle = `Dopravný priestupok — alkohol pod trestnou hranicou (${permille.toFixed(2)} ‰ / ${mgl.toFixed(2)} mg/l)`;

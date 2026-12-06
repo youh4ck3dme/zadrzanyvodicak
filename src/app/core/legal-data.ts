@@ -19,6 +19,8 @@ export type SlovakRegion =
   | 'Prešovský kraj'
   | 'Košický kraj';
 
+export type EvidenceStatus = 'not_done' | 'positive' | 'negative' | 'contradictory' | 'pending';
+
 export interface CalculationInput {
   reason: RetentionReason;
   alcoholValue: number; // e.g., 0.35 permille or mg/l
@@ -28,6 +30,14 @@ export interface CalculationInput {
   imposedBanMonths: number; // 0 if not yet imposed
   repeatOffenseIn12Months: boolean;
   region: SlovakRegion;
+  // Phase 1.1 — explicitný stav dôkazov (voliteľné, spätná kompatibilita zachovaná)
+  drugScreening?: EvidenceStatus;
+  drugLabResult?: EvidenceStatus;
+  substanceGroup?: string;
+  medicalExamStatus?: EvidenceStatus;
+  refusalOfExam?: boolean;
+  proceedingType?: 'none' | 'administrative' | 'criminal' | 'pending';
+  finalDecision?: boolean;
 }
 
 export interface CostItem {
