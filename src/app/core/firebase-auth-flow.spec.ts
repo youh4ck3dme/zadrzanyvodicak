@@ -1,38 +1,68 @@
 import { vi, describe, it, expect, beforeEach } from 'vitest';
+import { signInWithGoogleFlow, shouldFallbackToRedirect } from './firebase-auth-flow';
 
 const popup = vi.fn();
 const redirect = vi.fn();
-const redirectResult = vi.fn();
-vi.mock('firebase/auth', () => ({
-  GoogleAuthProvider: class {},
-  signInWithPopup: (...a: unknown[]) => popup(...a),
-  signInWithRedirect: (...a: unknown[]) => redirect(...a),
-  getRedirectResult: (...a: unknown[]) => redirectResult(...a),
-}));
+const createGoogleProvider = vi.fn(() => ({ providerId: 'google.com' }));
+const auth = { currentUser: null };
+const dependencies = { createGoogleProvider, signInWithPopup: popup, signInWithRedirect: redirect };
 
-import { signInWithGoogleFlow, shouldFallbackToRedirect } from './firebase.service';
-const auth = {} as never;
+beforeEach(() => {
+  popup.mockReset();
+  redirect.mockReset();
+  createGoogleProvider.mockClear();
+});
 
-describe('signInWithGoogleFlow (mocked firebase/auth)', () => {
-  beforeEach(() => { popup.mockReset(); redirect.mockReset(); });
+describe('signInWithGoogleFlow', () => {
+  it('popup success → returns user and never redirects', async () => {
+    const user = { uid: 'u1' };
+    popup.mockResolvedValue({ user });
 
-  it('popup success → user, bez redirectu', async () => {
-    popup.mockResolvedValue({ user: { uid: 'u1' } });
-    const u = await signInWithGoogleFlow(auth);
-    expect(u).toEqual({ uid: 'u1' });
+    await expect(signInWithGoogleFlow(auth, dependencies)).resolves.toBe(user);
+    expect(popup).toHaveBeenCalledWith(auth, { providerId: 'google.com' });
+    expect(createGoogleProvider).toHaveBeenCalledTimes(1);
     expect(redirect).not.toHaveBeenCalled();
   });
-  it('popup-blocked → redirect fallback', async () => {
+
+  it('popup-blocked → starts redirect fallback and returns null', async () => {
     popup.mockRejectedValue({ code: 'auth/popup-blocked' });
     redirect.mockResolvedValue(undefined);
-    const u = await signInWithGoogleFlow(auth);
-    expect(u).toBeNull();
-    expect(redirect).toHaveBeenCalled();
+
+    await expect(signInWithGoogleFlow(auth, dependencies)).resolves.toBeNull();
+    expect(redirect).toHaveBeenCalledWith(auth, { providerId: 'google.com' });
+    expect(createGoogleProvider).toHaveBeenCalledTimes(2);
   });
-  it('unauthorized-domain → žiadny redirect, chyba sa vyhodí (správa o konfigurácii)', async () => {
-    popup.mockRejectedValue({ code: 'auth/unauthorized-domain' });
-    await expect(signInWithGoogleFlow(auth)).rejects.toMatchObject({ code: 'auth/unauthorized-domain' });
+
+  it('unauthorized-domain → preserves the error and never redirects', async () => {
+    const error = { code: 'auth/unauthorized-domain' };
+    popup.mockRejectedValue(error);
+
+    await expect(signInWithGoogleFlow(auth, dependencies)).rejects.toBe(error);
     expect(redirect).not.toHaveBeenCalled();
     expect(shouldFallbackToRedirect('auth/unauthorized-domain')).toBe(false);
+  });
+
+  it('popup-closed-by-user → preserves cancellation without redirect', async () => {
+    const error = { code: 'auth/popup-closed-by-user' };
+    popup.mockRejectedValue(error);
+
+    await expect(signInWithGoogleFlow(auth, dependencies)).rejects.toBe(error);
+    expect(redirect).not.toHaveBeenCalled();
+  });
+
+  it('unknown Firebase error → preserves the original error without redirect', async () => {
+    const error = new Error('network unavailable');
+    popup.mockRejectedValue(error);
+
+    await expect(signInWithGoogleFlow(auth, dependencies)).rejects.toBe(error);
+    expect(redirect).not.toHaveBeenCalled();
+  });
+
+  it('operation-not-supported-in-this-environment → uses redirect fallback', async () => {
+    popup.mockRejectedValue({ code: 'auth/operation-not-supported-in-this-environment' });
+    redirect.mockResolvedValue(undefined);
+
+    await expect(signInWithGoogleFlow(auth, dependencies)).resolves.toBeNull();
+    expect(redirect).toHaveBeenCalledTimes(1);
   });
 });
