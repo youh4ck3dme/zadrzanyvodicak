@@ -5,9 +5,11 @@ import { initializeAppCheck, ReCaptchaV3Provider } from 'firebase/app-check';
 import {
   Auth,
   getAuth,
+  getRedirectResult,
   GoogleAuthProvider,
   onAuthStateChanged,
   signInWithPopup,
+  signInWithRedirect,
   signOut,
   User,
 } from 'firebase/auth';
@@ -66,6 +68,29 @@ export interface FirestoreErrorInfo {
 
 const BOOTSTRAPPED_ADMIN_EMAIL = 'erikbabcan@gmail.com';
 
+/** Rozhodnutie o redirect fallbacke — testovateľné; unauthorized-domain nikdy fallback. */
+export function shouldFallbackToRedirect(code: string): boolean {
+  return (
+    code.includes('popup-blocked') ||
+    code.includes('operation-not-supported-in-this-environment')
+  );
+}
+
+/** Testovateľný auth flow: popup → (popup-blocked/unsupported) redirect; unauthorized-domain nikdy redirect. */
+export async function signInWithGoogleFlow(auth: Auth): Promise<User | null> {
+  try {
+    const result = await signInWithPopup(auth, new GoogleAuthProvider());
+    return result.user;
+  } catch (error) {
+    const code = (error as { code?: string }).code ?? '';
+    if (shouldFallbackToRedirect(code)) {
+      await signInWithRedirect(auth, new GoogleAuthProvider());
+      return null; // redirect prebehne, výsledok príde cez getRedirectResult
+    }
+    throw error;
+  }
+}
+
 @Injectable({
   providedIn: 'root',
 })
@@ -120,6 +145,7 @@ export class FirebaseService {
         this.authReady.set(true);
       });
 
+      void this.handleRedirectResult();
       void this.testConnection();
     } catch (error) {
       this.authReady.set(true);
@@ -185,25 +211,52 @@ export class FirebaseService {
     this.authLoading.set(true);
     this.authError.set(null);
     try {
-      const provider = new GoogleAuthProvider();
-      const result = await signInWithPopup(this.auth, provider);
-      this.currentUser.set(result.user);
-      return result.user;
-    } catch (error) {
-      const msg = error instanceof Error ? error.message : String(error);
-      if (msg.includes('popup-closed-by-user')) {
-        this.authError.set('Prihlasovacie okno Google bolo zatvorené pred dokončením.');
-      } else if (msg.includes('popup-blocked')) {
-        this.authError.set('Prehliadač zablokoval vyskakovacie okno Google prihlásenia. Povoľte prosím okná pre túto stránku.');
-      } else if (msg.includes('unauthorized-domain')) {
-        this.authError.set('Táto doména ešte nie je pridaná v zozname povolených domén (Authorized domains) vo Firebase Console.');
-      } else {
-        this.authError.set('Prihlásenie cez Google sa nepodarilo. Skúste to prosím znova.');
-      }
-      return null;
+      const user = await signInWithGoogleFlow(this.auth);
+      if (user) this.currentUser.set(user);
+      return user;
     } finally {
       this.authLoading.set(false);
     }
+  }
+
+  private async handleRedirectResult(): Promise<void> {
+    if (!this.auth) {
+      return;
+    }
+    try {
+      const result = await getRedirectResult(this.auth);
+      if (result) {
+        this.currentUser.set(result.user);
+      }
+    } catch (error) {
+      this.authError.set(this.getAuthErrorMessage(this.getAuthErrorCode(error)));
+    }
+  }
+
+  private getAuthErrorCode(error: unknown): string {
+    if (typeof error === 'object' && error !== null && 'code' in error) {
+      const code = (error as { code?: unknown }).code;
+      if (typeof code === 'string') {
+        return code;
+      }
+    }
+    return error instanceof Error ? error.message : String(error);
+  }
+
+  private getAuthErrorMessage(code: string): string {
+    if (code.includes('popup-closed-by-user')) {
+      return 'Prihlasovacie okno Google bolo zatvorené pred dokončením.';
+    }
+    if (code.includes('cancelled-popup-request')) {
+      return 'Prihlasovanie cez Google bolo prerušené. Skúste to prosím znova.';
+    }
+    if (code.includes('popup-blocked')) {
+      return 'Prehliadač zablokoval vyskakovacie okno Google prihlásenia. Povoľte prosím okná pre túto stránku.';
+    }
+    if (code.includes('unauthorized-domain')) {
+      return 'Táto doména ešte nie je pridaná v zozname povolených domén (Authorized domains) vo Firebase Console.';
+    }
+    return 'Prihlásenie cez Google sa nepodarilo. Skúste to prosím znova.';
   }
 
   async signOutUser(): Promise<void> {
