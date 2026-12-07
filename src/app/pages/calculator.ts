@@ -210,14 +210,14 @@ import {
                   <button
                     type="button"
                     (click)="setQuickAlcohol(0.48, 'mgl')"
-                    class="rounded border border-[#E5E0D5] bg-white px-2 py-0.5 font-mono-tabular text-xs text-[#991B1B] hover:border-[#991B1B]"
+                    class="rounded border border-[#E5E0D5] bg-white px-2 py-0.5 font-mono-tabular text-xs text-slate-700 hover:border-[#0F1D36]"
                   >
-                    0,48 mg/l (1,00 ‰)
+                    0,48 mg/l
                   </button>
                   <button
                     type="button"
                     (click)="setQuickAlcohol(1.40, 'permille')"
-                    class="rounded border border-[#E5E0D5] bg-white px-2 py-0.5 font-mono-tabular text-xs text-[#991B1B] hover:border-[#991B1B]"
+                    class="rounded border border-[#E5E0D5] bg-white px-2 py-0.5 font-mono-tabular text-xs text-slate-700 hover:border-[#0F1D36]"
                   >
                     1,40 ‰
                   </button>

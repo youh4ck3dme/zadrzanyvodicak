@@ -267,11 +267,11 @@ const DRINK_PRESETS: DrinkPreset[] = [
             <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#E5E0D5] pb-4">
               <div class="flex items-center gap-2 text-xs">
                 @if (peakPermille() >= 1.0) {
-                  <mat-icon class="text-[18px] text-[#991B1B]">gavel</mat-icon>
-                  <span class="font-semibold text-[#991B1B]">Nad trestnoprávnou hranicou (§ 289 TZ)</span>
+                  <mat-icon class="text-[18px] text-[#B45309]">warning</mat-icon>
+                  <span class="font-semibold text-[#B45309]">Odhad ≥ 1,00 ‰ — právnu kvalifikáciu posudzuje orgán individuálne</span>
                 } @else if (peakPermille() > 0) {
                   <mat-icon class="text-[18px] text-[#B45309]">schedule</mat-icon>
-                  <span class="font-semibold text-[#B45309]">Pásmo dopravného priestupku (zákaz jazdy)</span>
+                  <span class="font-semibold text-[#B45309]">Nameraná hodnota &gt; 0 — kvalifikáciu určuje príslušný orgán</span>
                 } @else {
                   <mat-icon class="text-[18px] text-[#166534]">check_circle</mat-icon>
                   <span class="font-semibold text-[#166534]">Bez zadaného alkoholu (0,00 ‰)</span>
@@ -281,6 +281,11 @@ const DRINK_PRESETS: DrinkPreset[] = [
                 Rýchlosť odbúravania: {{ eliminationRate().toFixed(2) }} ‰ / hod.
               </span>
             </div>
+            <p class="mt-3 text-[11px] leading-relaxed text-slate-500">
+              Kalkulačka je iba informatívny odhad. Z nameranej hodnoty nevyplýva automatická právna
+              kvalifikácia — priestupky upravuje § 22 ods. 1 zákona č. 372/1990 Zb. a trestný čin podľa
+              § 289 TZ posudzuje príslušný orgán vždy individuálne podľa všetkých okolností.
+            </p>
 
             <div class="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-3">
               <div class="rounded-lg border border-[#E5E0D5] bg-[#FBF9F5] p-4">
