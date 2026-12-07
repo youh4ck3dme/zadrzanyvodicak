@@ -593,15 +593,15 @@ export const PREVENTION_QUIZ_QUESTIONS: PreventionQuizQuestion[] = [
   {
     id: 'q1',
     question:
-      'Od akej nameranej hodnoty alkoholu v dychu ide na Slovensku spravidla o prečin ohrozenia pod vplyvom návykovej látky (§ 289 Trestného zákona)?',
+      'Čo rozhoduje o tom, či jazda vodiča pod vplyvom alkoholu bude kvalifikovaná ako trestný čin podľa § 289 TZ?',
     options: [
-      'Od 0,15 mg/l (cca 0,31 ‰)',
-      'Od 0,48 mg/l (cca 1,00 ‰) alebo pri odmietnutí vyšetrenia',
-      'Až od 1,00 mg/l (cca 2,08 ‰)',
+      'Iba samotná nameraná hodnota nad 1 ‰ — automaticky ide o trestný čin',
+      'Preukázané vylúčenie spôsobilosti viesť motorové vozidlo pod vplyvom návykovej látky — posudzuje sa individuálne',
+      'Každá jazda s akoukoľvek nameranou hodnotou alkoholu je vždy trestný čin',
     ],
     correctIndex: 1,
     explanation:
-      'Hranica 0,48 mg/l etanolu vo vydychovanom vzduchu (zodpovedá približne 1,00 ‰ v krvi) predstavuje na Slovensku prah trestného činu podľa § 289 TZ SR. Rovnako sa ako trestný čin posudzuje odmietnutie dychovej skúšky alebo lekárskeho vyšetrenia.',
+      '§ 289 TZ neviaže trestnosť iba na číselnú hodnotu — rozhodujúce je preukázané ovplyvnenie schopnosti viesť vozidlo, posudzované individuálne. Priestupky pri vedení vozidla pod vplyvom alkoholu upravuje § 22 ods. 1 zákona č. 372/1990 Zb. (písm. d), e)); odmietnutie vyšetrenia upravuje § 22 ods. 1 písm. a) — nie automaticky § 289 TZ.',
   },
   {
     id: 'q2',

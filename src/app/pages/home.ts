@@ -151,9 +151,10 @@ import { SeoMeta } from '../core/seo-meta';
           <div class="mt-8 sm:mt-10 grid grid-cols-1 gap-4 border-t border-[#E5E0D5] pt-6 sm:pt-8 sm:grid-cols-2 lg:grid-cols-4">
             <div class="rounded-xl border border-[#E5E0D5] bg-white p-4 sm:p-5">
               <div class="font-mono-tabular text-xl sm:text-2xl font-semibold text-[#0F1D36]">15 dní</div>
-              <div class="mt-1 text-sm font-semibold text-[#0F1D36]">Rozhodnutie o zadržaní (§ 70)</div>
+              <div class="mt-1 text-sm font-semibold text-[#0F1D36]">Rozhodnutie o zadržaní (§ 70 ods. 7)</div>
               <p class="mt-1 text-xs text-slate-600">
-                Zákonná lehota, v ktorej orgán PZ spravidla vydá rozhodnutie o zadržaní preukazu a maximálna doba dočasnej jazdy.
+                Lehota na rozhodnutie orgánu PZ platí iba v zákonom stanovených prípadoch podľa § 70 ods. 7;
+                dočasnú jazdu môže výslovne povoliť iba podľa § 70 ods. 4. Konkrétnu lehotu určí kalkulačka podľa faktov vášho prípadu.
               </p>
             </div>
 
