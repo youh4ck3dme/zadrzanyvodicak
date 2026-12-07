@@ -80,11 +80,23 @@ import { SeoMeta } from '../core/seo-meta';
                   <div class="mt-4 space-y-2.5">
                     <button
                       type="button"
+                      (click)="quickStartScenario('drugs', 0)"
+                      class="flex w-full items-center justify-between rounded-lg border border-[#B45309]/40 bg-[#B45309]/5 px-4 py-3 text-left transition-colors hover:border-[#B45309]"
+                    >
+                      <div>
+                        <div class="text-sm font-semibold text-[#0F1D36]">Drogy za volantom (THC, pervitín, kokaín a iné)</div>
+                        <div class="text-xs text-slate-600">Skríningový/lab. výsledok · § 70 + § 289 TZ · Nutné právne posúdenie</div>
+                      </div>
+                      <mat-icon class="text-[#B45309]">arrow_forward</mat-icon>
+                    </button>
+
+                    <button
+                      type="button"
                       (click)="quickStartScenario('alcohol', 0.35)"
                       class="flex w-full items-center justify-between rounded-lg border border-[#E5E0D5] bg-[#FBF9F5] px-4 py-3 text-left transition-colors hover:border-[#0F1D36]"
                     >
                       <div>
-                        <div class="text-sm font-semibold text-[#0F1D36]">Alkohol do 1,00 ‰ (pod 0,48 mg/l)</div>
+                        <div class="text-sm font-semibold text-[#0F1D36]">Alkohol za volantom (priestupok / podľa posúdenia)</div>
                         <div class="text-xs text-slate-600">Priestupok v správnom konaní · § 22 zákona o priestupkoch</div>
                       </div>
                       <mat-icon class="text-slate-500">arrow_forward</mat-icon>
@@ -96,8 +108,8 @@ import { SeoMeta } from '../core/seo-meta';
                       class="flex w-full items-center justify-between rounded-lg border border-[#E5E0D5] bg-[#FBF9F5] px-4 py-3 text-left transition-colors hover:border-[#0F1D36]"
                     >
                       <div>
-                        <div class="text-sm font-semibold text-[#0F1D36]">Alkohol nad 1,00 ‰ alebo odmietnutie skúšky</div>
-                        <div class="text-xs text-slate-600">Trestné konanie · § 289 Trestného zákona · Nutná obhajoba</div>
+                        <div class="text-sm font-semibold text-[#0F1D36]">Alkohol / odmietnutie skúšky — individuálne posúdenie</div>
+                        <div class="text-xs text-slate-600">Možné trestné konanie (§ 289 TZ) — individuálne posúdenie · Odporúčame advokáta</div>
                       </div>
                       <mat-icon class="text-slate-500">arrow_forward</mat-icon>
                     </button>
@@ -121,7 +133,7 @@ import { SeoMeta } from '../core/seo-meta';
                     >
                       <div>
                         <div class="text-sm font-semibold text-[#0F1D36]">Prekročenie rýchlosti, nehoda alebo spôsobilosť</div>
-                        <div class="text-xs text-slate-600">Rozhodnutie do 15 dní · Odvolanie · Upustenie po 1/2</div>
+                        <div class="text-xs text-slate-600">Rozhodnutie orgánu · Odvolanie · Upustenie po 1/2 (po rozhodnutí)</div>
                       </div>
                       <mat-icon class="text-slate-500">arrow_forward</mat-icon>
                     </button>
@@ -146,10 +158,10 @@ import { SeoMeta } from '../core/seo-meta';
             </div>
 
             <div class="rounded-xl border border-[#E5E0D5] bg-white p-4 sm:p-5">
-              <div class="font-mono-tabular text-xl sm:text-2xl font-semibold text-[#0F1D36]">0,48 mg/l (1,00 ‰)</div>
-              <div class="mt-1 text-sm font-semibold text-[#0F1D36]">Trestnoprávna hranica (§ 289 TZ)</div>
+              <div class="font-mono-tabular text-xl sm:text-2xl font-semibold text-[#0F1D36]">§ 289 TZ</div>
+              <div class="mt-1 text-sm font-semibold text-[#0F1D36]">Ohrozenie pod vplyvom látky — posudzuje sa ovplyvnenie, nie iba číslo</div>
               <p class="mt-1 text-xs text-slate-600">
-                Koncentrácia alkoholu v dychu (alebo odmietnutie testu), od ktorej sa prípad posudzuje ako prečin v trestnom konaní.
+                O trestnom konaní (§ 289 TZ) rozhoduje preukázané ovplyvnenie pod vplyvom návykovej látky — nie sama číselná hodnota ani odmietnutie testu.
               </p>
             </div>
 
@@ -240,7 +252,7 @@ import { SeoMeta } from '../core/seo-meta';
                 Kalkulačka lehôt, sankcií a povinných vyšetrení
               </h3>
               <p class="mt-2 max-w-2xl text-sm leading-relaxed text-slate-600">
-                Zadajte nameranú hodnotu alkoholu (v mg/l alebo ‰), nezaplatenú blokovú pokutu alebo iný dôvod zadržania. Okamžite uvidíte, či ide o priestupok alebo trestný čin, kedy uplynie 15-dňová lehota na rozhodnutie, kedy môžete žiadať o skrátenie zákazu na polovicu a koľko stoja psychotesty či lekárske posudky.
+                Zadajte dôvod zadržania a dostupné fakty. Výsledok je informatívny odhad — právnu kvalifikáciu vždy určuje príslušný orgán; lehoty počítame iba tam, kde sú zákonne preukázané.
               </p>
             </div>
             <div class="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-[#E5E0D5] pt-4">
@@ -423,7 +435,7 @@ import { SeoMeta } from '../core/seo-meta';
                 Kalkulačka odbúravania alkoholu (zostatkový alkohol)
               </h3>
               <p class="mt-2 text-xs leading-relaxed text-slate-600">
-                Widmarkov model s hodinovým grafom poklesu na 0,00 ‰ a vyznačenou hranicou § 289 TZ (0,48 mg/l).
+                Widmarkov model s hodinovým grafom poklesu na 0,00 ‰. O trestnosti rozhoduje preukázané ovplyvnenie (§ 289 TZ), nie iba číselná hodnota.
               </p>
             </div>
             <div class="mt-4 pt-3 border-t border-[#E5E0D5] text-xs font-semibold text-[#0F1D36]">

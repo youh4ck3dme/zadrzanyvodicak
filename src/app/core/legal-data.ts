@@ -1,4 +1,5 @@
 export type RetentionReason =
+  | 'drugs'
   | 'alcohol'
   | 'refusal'
   | 'unpaid_fine'
@@ -18,6 +19,8 @@ export type SlovakRegion =
   | 'Prešovský kraj'
   | 'Košický kraj';
 
+export type EvidenceStatus = 'not_done' | 'positive' | 'negative' | 'contradictory' | 'pending';
+
 export interface CalculationInput {
   reason: RetentionReason;
   alcoholValue: number; // e.g., 0.35 permille or mg/l
@@ -27,7 +30,41 @@ export interface CalculationInput {
   imposedBanMonths: number; // 0 if not yet imposed
   repeatOffenseIn12Months: boolean;
   region: SlovakRegion;
+  // Phase 1.1 — explicitný stav dôkazov (voliteľné, spätná kompatibilita zachovaná)
+  drugScreening?: EvidenceStatus;
+  drugLabResult?: EvidenceStatus;
+  substanceGroup?: string;
+  medicalExamStatus?: EvidenceStatus;
+  refusalOfExam?: boolean;
+  proceedingType?: 'none' | 'administrative' | 'criminal' | 'pending';
+  finalDecision?: boolean;
+  sanctionCommencedAt?: string; // YYYY-MM-DD — začiatok sankcie podľa rozhodnutia
+  categoryId?: string; // P0: identita diagnostickej kategórie (11 kategórií)
+  // § 71 evidence gate: 15-dňová lehota iba ak je preukázaný osobitný režim blokovej pokuty
+  blockFineRegimeApplicable?: boolean; // § 71 sa skutočne aplikuje
+  unpaidOnSpot?: boolean; // pokuta nebola zaplatená na mieste
+  relevantEventDate?: string; // právne relevantný dátum udalosti (YYYY-MM-DD)
+  examOrderedByAuthority?: boolean; // nariadenie vyšetrenia (deklarované používateľom — nie overené)
+  authorityDecisionRef?: string; // referencia/číslo rozhodnutia orgánu
+  authorityDecisionDate?: string; // dátum rozhodnutia (YYYY-MM-DD)
+  decisionDeliveredAt?: string; // doručenie rozhodnutia (YYYY-MM-DD)
+  orderedMeasureType?: string; // druh nariadeného opatrenia (napr. psychiatrické vyšetrenie § 91 ods. 4)
+  evidenceSourceStatus?: 'user_declared' | 'document_verified' | 'unknown';
+  /**
+   * PHASE 1 provenance: autoritatívny stav dôkazu. SERVER_VERIFIED smie nastaviť
+   * iba serverový overovací proces — klientsky vstup ho NIKDY nedosiahne.
+   */
+  evidenceProvenance?: EvidenceProvenance;
 }
+
+/** Autoritatívne provenance stavy dôkazu (fail-closed). */
+export type EvidenceProvenance =
+  | 'USER_PROVIDED'
+  | 'IMPORTED_UNVERIFIED'
+  | 'SYSTEM_VALIDATED'
+  | 'SERVER_VERIFIED'
+  | 'REJECTED'
+  | 'EXPIRED';
 
 export interface CostItem {
   label: string;
@@ -42,7 +79,7 @@ export interface TimelineStep {
   order: number;
   title: string;
   legalBasis: string;
-  dueDate: string; // YYYY-MM-DD or descriptive
+  dueDate: string | null; // YYYY-MM-DD, null = neurčené
   description: string;
   status: 'pending' | 'done' | 'urgent';
   actionLink?: string;
@@ -58,7 +95,7 @@ export interface CalculationResult {
   banRangeText: string;
   estimatedBanMonths: number;
   halfBanDate: string | null;
-  decisionDeadlineDate: string;
+  decisionDeadlineDate: string | null;
   tempDrivingExpiryDate: string | null;
   requiresPsychEvaluation: boolean;
   requiresMedicalExam: boolean;
@@ -279,7 +316,7 @@ export const DOCUMENT_TEMPLATES: DocumentTemplateMeta[] = [
     categoryLabel: 'Podanie s odporúčanou kontrolou advokáta',
     requiresLawyerWarning: true,
     shortDescription:
-      'Štruktúrovaný návrh odvolania v 15-dňovej zákonnej lehote proti rozhodnutiu orgánu Policajného zboru o zadržaní vodičského preukazu.',
+      'Štruktúrovaný návrh odvolania v zákonnej lehote proti rozhodnutiu orgánu Policajného zboru o zadržaní vodičského preukazu (lehota podľa príslušného predpisu od doručenia).',
     whenToUse:
       'Ak nesúhlasíte s dôvodmi zadržania uvedenými v rozhodnutí dopravného inšpektorátu, alebo ak pominuli zákonné dôvody na ďalšie zadržiavanie preukazu.',
     attachmentsRequired: [
@@ -503,7 +540,7 @@ export const SECOND_START_CHECKLIST: SecondStartChecklistItem[] = [
     title: 'Skontrolujte potvrdenie o zadržaní vodičského preukazu',
     timeframe: 'Ihneď po kontrole',
     description:
-      'Policajt je povinný vydať vám písomné potvrdenie na mieste. Overte, či je v ňom zaškrtnuté povolenie na ďalšiu jazdu (najviac na 15 dní a len na území SR). Ak povolenie udelené nie je, nesmiete pokračovať v jazde.',
+      'Policajt je povinný vydať vám písomné potvrdenie na mieste. Overte, či je v ňom zaškrtnuté povolenie na ďalšiu jazdu (rozsah podľa potvrdenia a zákona). Ak povolenie udelené nie je, nesmiete pokračovať v jazde.',
     legalNote: '§ 70 ods. 2 a 3 zákona č. 8/2009 Z. z.',
   },
   {
@@ -530,7 +567,7 @@ export const SECOND_START_CHECKLIST: SecondStartChecklistItem[] = [
     title: 'Sledujte poštovú schránku alebo e-Schránku (Slovensko.sk)',
     timeframe: '1. až 15. deň',
     description:
-      'Dopravný inšpektorát spravidla do 15 dní vydá rozhodnutie o zadržaní vodičského preukazu. Nepreberanie zásielok nepomáha — uplatňuje sa fikcia doručenia a plynie 15-dňová lehota na prípadné odvolanie.',
+      'O rozhodnutí o zadržaní rozhoduje príslušný orgán v zákonnej lehote. Nepreberanie zásielok nepomáha — uplatňuje sa fikcia doručenia a lehota na odvolanie plynie od doručenia podľa príslušného predpisu.',
     legalNote: '§ 70 ods. 4 zákona č. 8/2009 Z. z.',
   },
   {
@@ -606,3 +643,81 @@ export const PREVENTION_QUIZ_QUESTIONS: PreventionQuizQuestion[] = [
       'Podľa § 14 zákona o priestupkoch (a obdobne § 69 Trestného zákona) možno po uplynutí polovice zákazu činnosti požiadať o podmienečné upustenie od výkonu jeho zvyšku, ak vodič riadne plnil uložené povinnosti (napr. uhradil pokutu a absolvoval nariadené odborné poradenstvo).',
   },
 ];
+
+/** Striktný validator date-only YYYY-MM-DD (odmieta 2026-02-31, 2026-13-01, prázdne, timestampy; akceptuje 2024-02-29). */
+export function isValidDateOnly(value: string | undefined | null): value is string {
+  if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const [y, m, d] = value.split('-').map(Number);
+  if (m < 1 || m > 12 || d < 1 || d > 31) return false;
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  return dt.getUTCFullYear() === y && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d;
+}
+
+/**
+ * P0 provenance: dôkazový stav NESMIE pochádzať z klientskeho vstupu/localStorage.
+ * 'document_verified' môže v budúcnosti nastaviť iba serverovo overený proces;
+ * z používateľského vstupu sa vždy degradouje na 'user_declared'.
+ */
+export function sanitizeEvidenceSourceStatus(value: CalculationInput['evidenceSourceStatus']): CalculationInput['evidenceSourceStatus'] {
+  return value === 'document_verified' ? 'user_declared' : (value === 'user_declared' ? 'user_declared' : 'unknown');
+}
+
+/**
+ * PHASE 1 invariant: žiadny klientsky hodnota (vrátane reťazca 'SERVER_VERIFIED')
+ * nesmie vyústiť do SERVER_VERIFIED. Serverový dôkaz neexistuje → vždy USER_PROVIDED.
+ */
+export function resolveEvidenceProvenance(clientValue: unknown, origin: 'form' | 'storage' | 'import' = 'form'): EvidenceProvenance {
+  if (origin !== 'form') return 'IMPORTED_UNVERIFIED';
+  if (clientValue === 'SERVER_VERIFIED' || clientValue === 'SYSTEM_VALIDATED') return 'USER_PROVIDED'; // anti-escalation
+  return 'USER_PROVIDED';
+}
+
+export const MAX_IMPORT_BYTES = 512 * 1024; // 512 kB limit na importovaný/uložený stav
+
+const DANGEROUS_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
+
+/** Rekurzívne odstráni nebezpečné kľúče (prototype pollution) z parsovaného JSON. */
+function stripDangerousKeys(value: unknown): unknown {
+  if (Array.isArray(value)) {
+    return value.map(stripDangerousKeys);
+  }
+  if (value !== null && typeof value === 'object') {
+    const out: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
+      if (DANGEROUS_KEYS.has(k)) continue;
+      out[k] = stripDangerousKeys(v);
+    }
+    return out;
+  }
+  return value;
+}
+
+/**
+ * PHASE 1: bezpečný parse importovaného/uloženého stavu.
+ * - limit veľkosti payloadu,
+ * - odmietnutie nekorektného JSON,
+ * - odstránenie __proto__/constructor/prototype (prototype pollution),
+ * - fail-closed: null pri akomkoľvek probléme.
+ */
+export function sanitizeImportedJson(raw: string | null | undefined, maxBytes: number = MAX_IMPORT_BYTES): unknown | null {
+  if (typeof raw !== 'string' || raw.length === 0) return null;
+  if (raw.length > maxBytes) return null;
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    return null;
+  }
+  if (parsed === null || typeof parsed !== 'object' || Array.isArray(parsed)) return null;
+  return stripDangerousKeys(parsed);
+}
+
+/** P0-1: zdieľaný predikát — režim § 71 je preukázaný iba so všetkými troma evidence poliami. */
+export function isBlockFineRegimeEstablished(input: CalculationInput): boolean {
+  return (
+    input.reason === 'unpaid_fine' &&
+    input.blockFineRegimeApplicable === true &&
+    input.unpaidOnSpot === true &&
+    isValidDateOnly(input.relevantEventDate)
+  );
+}

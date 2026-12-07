@@ -3,6 +3,8 @@ import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { Router, RouterLink } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
 import { CaseState } from '../core/case-state';
+import { DIAGNOSTIC_CATEGORIES } from '../core/categories';
+import { categoryById } from '../core/legal-engine';
 import { SeoMeta } from '../core/seo-meta';
 import {
   AlcoholUnit,
@@ -84,18 +86,48 @@ import {
               </label>
               <select
                 id="reason-select"
-                formControlName="reason"
+                formControlName="categoryId"
                 (change)="onFormChange()"
                 class="mt-1.5 w-full rounded-lg border border-[#E5E0D5] bg-[#FBF9F5] px-3.5 py-2.5 text-sm font-medium text-[#0F1D36] focus:border-[#0F1D36] focus:outline-none"
               >
-                <option value="alcohol">Alkohol za volantom (dychová skúška / krv)</option>
-                <option value="refusal">Odmietnutie dychovej skúšky alebo lekárskeho vyšetrenia</option>
-                <option value="unpaid_fine">Nezaplatená bloková pokuta na mieste (§ 71)</option>
-                <option value="serious_offense">Prekročenie rýchlosti, dopravná nehoda alebo iný závažný priestupok</option>
-                <option value="medical_psych">Preskúmanie zdravotnej alebo psychickej spôsobilosti</option>
-                <option value="execution">Exekučný príkaz na zadržanie vodičského preukazu</option>
+                @for (c of categories; track c.id) {
+                  <option [value]="c.id">{{ c.order }}. {{ c.name }}</option>
+                }
               </select>
             </div>
+
+            <!-- § 71 evidence gate (P0-1) -->
+            @if (currentInput().reason === 'unpaid_fine') {
+              <div class="rounded-lg border border-[#E5E0D5] bg-[#FBF9F5] p-4 space-y-2.5">
+                <p class="text-xs font-semibold uppercase tracking-wider text-[#0F1D36]">Preukázanie režimu § 71</p>
+                <label class="flex items-center gap-2 text-xs text-slate-700">
+                  <input type="checkbox" formControlName="blockFineRegimeApplicable" (change)="onFormChange()" class="rounded border-slate-300 accent-[#0F1D36]" />
+                  <span>Potvrdzujem, že ide o blokovú pokutu podľa § 71 zákona č. 8/2009 Z. z.</span>
+                </label>
+                <label class="flex items-center gap-2 text-xs text-slate-700">
+                  <input type="checkbox" formControlName="unpaidOnSpot" (change)="onFormChange()" class="rounded border-slate-300 accent-[#0F1D36]" />
+                  <span>Pokuta nebola zaplatená na mieste</span>
+                </label>
+                <label class="block text-xs text-slate-700">
+                  Dátum právne relevantnej udalosti
+                  <input type="date" formControlName="relevantEventDate" (change)="onFormChange()" class="mt-1 w-full rounded-lg border border-[#E5E0D5] px-3 py-2 text-sm" />
+                </label>
+                @if (!liveResult().decisionDeadlineDate) {
+                  <p class="text-[11px] text-slate-500">Aplikovateľnosť režimu § 71 nebola preukázaná — lehota sa neurčuje.</p>
+                }
+              </div>
+            }
+
+            <!-- Drogy — diagnostický blok (fail-closed, bez automatickej klasifikácie) -->
+            @if (currentInput().reason === 'drugs') {
+              <div class="rounded-lg border border-[#B45309]/40 bg-[#B45309]/5 p-4 text-xs leading-relaxed text-[#0F1D36]">
+                <strong>Diagnostika drogového prípadu:</strong> zaznamenajte, či bol vykonaný orientačný
+                skríningový test, odber biologického materiálu a aký je laboratórny výsledok. Pozitívny
+                orientačný test sám osebe <strong>nepreukazuje trestný čin</strong> — rozhodujúci je potvrdzujúci
+                laboratórny výsledok, lekárske vyšetrenie a preukázanie ovplyvnenia schopnosti viesť vozidlo.
+                Výsledok kalkulačky pri tomto dôvode je informatívny a vyžaduje právne posúdenie.
+              </div>
+            }
 
             <!-- Alkohol hodnoty (len ak je dôvod alcohol) -->
             @if (currentInput().reason === 'alcohol') {
@@ -264,7 +296,7 @@ import {
                   (change)="onFormChange()"
                   class="mt-0.5 rounded border-slate-300 accent-[#0F1D36]"
                 />
-                <span>Policajt mi v potvrdení povolil dočasnú jazdu na 15 dní (§ 70 ods. 3)</span>
+                <span>Policajt mi v potvrdení výslovne povolil dočasnú jazdu (rozsah podľa potvrdenia)</span>
               </label>
 
               <label class="flex cursor-pointer items-start gap-2.5 text-xs text-slate-700">
@@ -338,13 +370,17 @@ import {
               <div class="rounded-lg border border-[#E5E0D5] bg-[#FBF9F5] p-4">
                 <div class="text-xs text-slate-500">
                   @if (currentInput().reason === 'unpaid_fine') {
-                    Lehota na úhradu pokuty bez konania (§ 71)
+                    Lehota na úhradu blokovej pokuty (§ 71) — iba ak je preukázaný režim § 71
                   } @else {
-                    Lehota na vydanie rozhodnutia o zadržaní (15 dní)
+                    Lehota na vydanie rozhodnutia o zadržaní
                   }
                 </div>
                 <div class="mt-1 font-mono-tabular text-lg font-semibold text-[#B45309]">
-                  do {{ liveResult().decisionDeadlineDate }}
+                  @if (liveResult().decisionDeadlineDate) {
+                    do {{ liveResult().decisionDeadlineDate }}
+                  } @else {
+                    Konkrétna lehota nebola z dostupných údajov určená.
+                  }
                 </div>
               </div>
 
@@ -524,6 +560,7 @@ export class CalculatorPage {
   private readonly router = inject(Router);
   private readonly seoMeta = inject(SeoMeta);
   readonly regions = SLOVAK_REGIONS;
+  readonly categories = DIAGNOSTIC_CATEGORIES;
 
   constructor() {
     this.seoMeta.updatePageMeta({
@@ -536,6 +573,10 @@ export class CalculatorPage {
   }
 
   readonly calcForm = new FormGroup({
+    categoryId: new FormControl<string>(
+      DIAGNOSTIC_CATEGORIES.find((c) => c.reason === this.caseState.activeInput().reason)?.id ?? 'drugs',
+      { nonNullable: true }
+    ),
     reason: new FormControl<RetentionReason>(this.caseState.activeInput().reason, {
       nonNullable: true,
     }),
@@ -563,6 +604,9 @@ export class CalculatorPage {
     region: new FormControl<SlovakRegion>(this.caseState.activeInput().region, {
       nonNullable: true,
     }),
+    blockFineRegimeApplicable: new FormControl<boolean>(false, { nonNullable: true }),
+    unpaidOnSpot: new FormControl<boolean>(false, { nonNullable: true }),
+    relevantEventDate: new FormControl<string>('', { nonNullable: true }),
   });
 
   readonly currentInput = signal<CalculationInput>(this.caseState.activeInput());
@@ -573,8 +617,11 @@ export class CalculatorPage {
 
   onFormChange(): void {
     const raw = this.calcForm.getRawValue();
+    // P0: identita kategórie ide cez categoryId; reason je iba legacy mapovanie
+    const category = categoryById(raw.categoryId);
     this.currentInput.set({
-      reason: raw.reason,
+      categoryId: raw.categoryId,
+      reason: (category?.reason as RetentionReason) ?? raw.reason,
       alcoholValue: Number(raw.alcoholValue) || 0,
       alcoholUnit: raw.alcoholUnit,
       retentionDate: raw.retentionDate,
@@ -582,6 +629,9 @@ export class CalculatorPage {
       imposedBanMonths: Number(raw.imposedBanMonths) || 0,
       repeatOffenseIn12Months: raw.repeatOffenseIn12Months,
       region: raw.region,
+      blockFineRegimeApplicable: raw.blockFineRegimeApplicable === true,
+      unpaidOnSpot: raw.unpaidOnSpot === true,
+      relevantEventDate: raw.relevantEventDate || undefined,
     });
   }
 
@@ -613,14 +663,18 @@ export class CalculatorPage {
   resetToDefault(): void {
     const today = new Date().toISOString().slice(0, 10);
     this.calcForm.patchValue({
+      categoryId: 'alcohol',
       reason: 'alcohol',
       alcoholValue: 0.35,
       alcoholUnit: 'permille',
       retentionDate: today,
       tempDrivingAllowed: false,
-      imposedBanMonths: 12,
+      imposedBanMonths: 0, // P0-3: žiadny default zákaz
       repeatOffenseIn12Months: false,
       region: 'Bratislavský kraj',
+      blockFineRegimeApplicable: false,
+      unpaidOnSpot: false,
+      relevantEventDate: '',
     });
     this.onFormChange();
   }
