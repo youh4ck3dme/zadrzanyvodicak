@@ -31,6 +31,8 @@ import {
   where,
 } from 'firebase/firestore';
 import firebaseConfig from '../../../firebase-applet-config.json';
+import { signInWithGoogleFlow } from './firebase-auth-flow';
+export { shouldFallbackToRedirect } from './firebase-auth-flow';
 import {
   DriverCaseState,
   InquiryStatus,
@@ -67,29 +69,6 @@ export interface FirestoreErrorInfo {
 }
 
 const BOOTSTRAPPED_ADMIN_EMAIL = 'erikbabcan@gmail.com';
-
-/** Rozhodnutie o redirect fallbacke — testovateľné; unauthorized-domain nikdy fallback. */
-export function shouldFallbackToRedirect(code: string): boolean {
-  return (
-    code.includes('popup-blocked') ||
-    code.includes('operation-not-supported-in-this-environment')
-  );
-}
-
-/** Testovateľný auth flow: popup → (popup-blocked/unsupported) redirect; unauthorized-domain nikdy redirect. */
-export async function signInWithGoogleFlow(auth: Auth): Promise<User | null> {
-  try {
-    const result = await signInWithPopup(auth, new GoogleAuthProvider());
-    return result.user;
-  } catch (error) {
-    const code = (error as { code?: string }).code ?? '';
-    if (shouldFallbackToRedirect(code)) {
-      await signInWithRedirect(auth, new GoogleAuthProvider());
-      return null; // redirect prebehne, výsledok príde cez getRedirectResult
-    }
-    throw error;
-  }
-}
 
 @Injectable({
   providedIn: 'root',
@@ -211,7 +190,11 @@ export class FirebaseService {
     this.authLoading.set(true);
     this.authError.set(null);
     try {
-      const user = await signInWithGoogleFlow(this.auth);
+      const user = await signInWithGoogleFlow(this.auth, {
+        createGoogleProvider: () => new GoogleAuthProvider(),
+        signInWithPopup,
+        signInWithRedirect,
+      });
       if (user) this.currentUser.set(user);
       return user;
     } finally {
