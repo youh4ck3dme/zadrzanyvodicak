@@ -433,8 +433,10 @@ describe('PHASE 2 security — tampered persisted/imported state cannot self-ver
       timeline: [],
     }));
     const cs = freshCaseState(); // konštruktor načíta loadFromStorage()
-    expect(cs.state().activeInput.evidenceSourceStatus).toBe('document_verified'); // surový stav môže byť čokoľvek…
-    const r = cs.evaluateCalculation(cs.state().activeInput); // …ale výpočet musí fail-closed
+    // PHASE 1: restore už priamo degradoval document_verified → user_declared (defense in depth)
+    expect(cs.state().activeInput.evidenceSourceStatus).toBe('user_declared');
+    expect(cs.state().activeInput.evidenceProvenance).toBe('IMPORTED_UNVERIFIED');
+    const r = cs.evaluateCalculation(cs.state().activeInput); // …a výpočet musí fail-closed
     expect(r.generatedTimeline.find((t) => t.id === 'step-3-exams')?.dueDate ?? null).toBeNull();
   });
 

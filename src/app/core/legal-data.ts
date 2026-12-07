@@ -50,7 +50,21 @@ export interface CalculationInput {
   decisionDeliveredAt?: string; // doručenie rozhodnutia (YYYY-MM-DD)
   orderedMeasureType?: string; // druh nariadeného opatrenia (napr. psychiatrické vyšetrenie § 91 ods. 4)
   evidenceSourceStatus?: 'user_declared' | 'document_verified' | 'unknown';
+  /**
+   * PHASE 1 provenance: autoritatívny stav dôkazu. SERVER_VERIFIED smie nastaviť
+   * iba serverový overovací proces — klientsky vstup ho NIKDY nedosiahne.
+   */
+  evidenceProvenance?: EvidenceProvenance;
 }
+
+/** Autoritatívne provenance stavy dôkazu (fail-closed). */
+export type EvidenceProvenance =
+  | 'USER_PROVIDED'
+  | 'IMPORTED_UNVERIFIED'
+  | 'SYSTEM_VALIDATED'
+  | 'SERVER_VERIFIED'
+  | 'REJECTED'
+  | 'EXPIRED';
 
 export interface CostItem {
   label: string;
@@ -646,6 +660,56 @@ export function isValidDateOnly(value: string | undefined | null): value is stri
  */
 export function sanitizeEvidenceSourceStatus(value: CalculationInput['evidenceSourceStatus']): CalculationInput['evidenceSourceStatus'] {
   return value === 'document_verified' ? 'user_declared' : (value === 'user_declared' ? 'user_declared' : 'unknown');
+}
+
+/**
+ * PHASE 1 invariant: žiadny klientsky hodnota (vrátane reťazca 'SERVER_VERIFIED')
+ * nesmie vyústiť do SERVER_VERIFIED. Serverový dôkaz neexistuje → vždy USER_PROVIDED.
+ */
+export function resolveEvidenceProvenance(clientValue: unknown, origin: 'form' | 'storage' | 'import' = 'form'): EvidenceProvenance {
+  if (origin !== 'form') return 'IMPORTED_UNVERIFIED';
+  if (clientValue === 'SERVER_VERIFIED' || clientValue === 'SYSTEM_VALIDATED') return 'USER_PROVIDED'; // anti-escalation
+  return 'USER_PROVIDED';
+}
+
+export const MAX_IMPORT_BYTES = 512 * 1024; // 512 kB limit na importovaný/uložený stav
+
+const DANGEROUS_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
+
+/** Rekurzívne odstráni nebezpečné kľúče (prototype pollution) z parsovaného JSON. */
+function stripDangerousKeys(value: unknown): unknown {
+  if (Array.isArray(value)) {
+    return value.map(stripDangerousKeys);
+  }
+  if (value !== null && typeof value === 'object') {
+    const out: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
+      if (DANGEROUS_KEYS.has(k)) continue;
+      out[k] = stripDangerousKeys(v);
+    }
+    return out;
+  }
+  return value;
+}
+
+/**
+ * PHASE 1: bezpečný parse importovaného/uloženého stavu.
+ * - limit veľkosti payloadu,
+ * - odmietnutie nekorektného JSON,
+ * - odstránenie __proto__/constructor/prototype (prototype pollution),
+ * - fail-closed: null pri akomkoľvek probléme.
+ */
+export function sanitizeImportedJson(raw: string | null | undefined, maxBytes: number = MAX_IMPORT_BYTES): unknown | null {
+  if (typeof raw !== 'string' || raw.length === 0) return null;
+  if (raw.length > maxBytes) return null;
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    return null;
+  }
+  if (parsed === null || typeof parsed !== 'object' || Array.isArray(parsed)) return null;
+  return stripDangerousKeys(parsed);
 }
 
 /** P0-1: zdieľaný predikát — režim § 71 je preukázaný iba so všetkými troma evidence poliami. */

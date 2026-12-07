@@ -15,7 +15,7 @@ import {
   SPECIALISTS_CATALOG,
   TimelineStep,
 } from './legal-data';
-import { isBlockFineRegimeEstablished, isValidDateOnly, sanitizeEvidenceSourceStatus } from './legal-data';
+import { isBlockFineRegimeEstablished, isValidDateOnly, sanitizeEvidenceSourceStatus, sanitizeImportedJson } from './legal-data';
 import { FirebaseService } from './firebase.service';
 
 const STORAGE_KEY = 'zadrzanyvodicak_case_state_v1';
@@ -558,19 +558,21 @@ export class CaseState {
   }
 
   importCaseJson(rawJson: string): boolean {
-    try {
-      const parsed = JSON.parse(rawJson) as DriverCaseState;
-      if (!parsed || !parsed.activeInput || !Array.isArray(parsed.timeline)) {
-        return false;
-      }
-      this.state.set(parsed);
-      this.saveToStorage();
-      this.syncCaseToCloud();
-      this.showNotification('Záloha prípadu bola úspešne obnovená.');
-      return true;
-    } catch {
+    // PHASE 1: import nikdy nedôveruje surovému JSON — veľkosť, parse, prototype-pollution strip
+    const parsed = sanitizeImportedJson(rawJson) as Partial<DriverCaseState> | null;
+    if (!parsed || !parsed.activeInput || !Array.isArray(parsed.timeline)) {
       return false;
     }
+    // PHASE 1 provenance: importovaný stav je vždy IMPORTED_UNVERIFIED — žiadne self-verify
+    const activeInput = { ...parsed.activeInput };
+    activeInput.evidenceSourceStatus = sanitizeEvidenceSourceStatus(activeInput.evidenceSourceStatus);
+    activeInput.evidenceProvenance = 'IMPORTED_UNVERIFIED';
+    const clean = { ...parsed, activeInput } as DriverCaseState;
+    this.state.set(clean);
+    this.saveToStorage();
+    this.syncCaseToCloud();
+    this.showNotification('Záloha prípadu bola úspešne obnovená.');
+    return true;
   }
 
   clearAllLocalData(): void {
@@ -852,17 +854,17 @@ export class CaseState {
   }
 
   private loadFromStorage(): void {
-    try {
-      const raw = window.localStorage.getItem(STORAGE_KEY);
-      if (!raw) {
-        return;
-      }
-      const parsed = JSON.parse(raw) as DriverCaseState;
-      if (parsed && parsed.activeInput && parsed.lastResult) {
-        this.state.set(parsed);
-      }
-    } catch {
-      // Keep default state
+    // PHASE 1: localStorage je klientsky úložisko — nikdy nie je dôveryhodný zdroj
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    if (!raw) {
+      return;
+    }
+    const parsed = sanitizeImportedJson(raw) as Partial<DriverCaseState> | null;
+    if (parsed && parsed.activeInput && parsed.lastResult) {
+      const activeInput = { ...parsed.activeInput };
+      activeInput.evidenceSourceStatus = sanitizeEvidenceSourceStatus(activeInput.evidenceSourceStatus);
+      activeInput.evidenceProvenance = 'IMPORTED_UNVERIFIED';
+      this.state.set({ ...parsed, activeInput } as DriverCaseState);
     }
   }
 

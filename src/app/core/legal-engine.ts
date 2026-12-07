@@ -37,6 +37,8 @@ export interface LegalRule {
   source: string; // Slov-Lex URL
   section: string;
   effectiveFrom: string;
+  /** PHASE 2 temporalita: null = časová verzia stále platná (aktuálna konsolidovaná). */
+  effectiveUntil?: string | null;
   trigger: string;
   consequence: string;
   authority: string;
@@ -141,6 +143,26 @@ export const LEGAL_RULES: LegalRule[] = [
     reviewStatus: 'NEEDS_REVIEW',
   },
 ];
+
+/** PHASE 2: identifikátor časovej verzie odvodený z oficiálnej Slov-Lex print URL (napr. 20261201). */
+export function ruleVersionId(rule: LegalRule): string {
+  const m = rule.source.match(/\/(\d{8})\.print\.html$/);
+  return m ? m[1] : 'UNKNOWN_VERSION';
+}
+
+/**
+ * PHASE 2 temporal correctness: pravidlá platné k danému dátumu udalosti.
+ * Nevracia „najnovšie“ pravidlá — vracia iba tie, ktorých effectiveFrom ≤ dátum < effectiveUntil.
+ * Neplatný dátum → prázdne pole (fail-closed, žiadna tichá substitúcia verzie).
+ */
+export function rulesApplicableOn(eventDate: string | null | undefined): LegalRule[] {
+  if (!isValidDateOnly(eventDate)) return [];
+  return LEGAL_RULES.filter((r) => {
+    if (r.effectiveFrom > eventDate) return false;
+    if (r.effectiveUntil && eventDate > r.effectiveUntil) return false;
+    return true;
+  });
+}
 
 export interface LegalAssessment {
   status: AssessmentStatus;
