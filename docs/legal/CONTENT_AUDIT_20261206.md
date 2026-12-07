@@ -14,3 +14,7 @@
 - legal-data.ts šablóny dokumentov: 15-dňové tvrdenia zmäkčené na „zákonná lehota podľa predpisu od doručenia“
 - § 71 zostáva iba tam, kde je režim preukázaný (isBlockFineRegimeEstablished)
 - § 70 vs § 71 nerozdeľované
+
+## Dodatok 2026-12-07 — opravné kolo (R-16…R-21)
+- OPRAVENÉ na vetve PR #7: scripts/samples/prvych-15-dni-po-zadzani.md (+ regenerované generated-guides.ts a assets), home.ts stat karta, calculator.ts rýchle voľby, alcohol-calculator.ts KPI + disclaimer, prevention quiz q1 (legal-data.ts). Regresná ochrana: content-integrity.spec.ts.
+- NEDOTKNUTÉ (hranica PR #6): src/app/core/seo-content.ts — obsahuje „pod 0,48 mg/l“, „nad 1 promile § 289“, „15 dní podľa § 70 ods. 4“ v článkoch poradne; rieši vlastník PR #6 / právnik.
